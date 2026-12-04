@@ -2508,6 +2508,138 @@ button {
   background: #e6e6e6;
 }
 
+.gold-withdraw-page .wx-nav {
+  display: grid;
+  grid-template-columns: 108px 1fr 108px;
+  align-items: center;
+}
+
+.gold-withdraw-page .wx-nav h1 {
+  text-align: center;
+}
+
+.gold-withdraw-page .wx-capsule {
+  justify-self: end;
+}
+
+.gw-card {
+  margin: 12px 12px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.gw-card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.gw-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  color: #c8c8c8;
+  font-size: 13px;
+}
+
+.gw-account > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1c1c1e;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.gw-alipay {
+  color: #1677ff;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.gw-avail {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff4ec;
+  color: #ff7a45;
+  font-size: 15px;
+  text-align: center;
+}
+
+.gw-avail strong {
+  font-weight: 700;
+}
+
+.gw-tip {
+  margin: 10px 0 0;
+  color: #ff7a00;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.gw-record {
+  margin-top: 12px;
+  padding: 14px 12px 12px;
+  border: 1px solid #f2f2f2;
+  border-radius: 10px;
+}
+
+.gw-record-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gw-record b {
+  display: block;
+  color: #ff6a00;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.gw-record-top span {
+  display: block;
+  margin-top: 2px;
+  color: #ff6a00;
+  font-size: 14px;
+}
+
+.gw-record-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.gw-record-side button {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #ff7a00;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.gw-record-side em,
+.gw-record > p {
+  color: #c8c8c8;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.gw-record > p {
+  margin: 14px 0 0;
+}
+
 .rights-page .rights-tabs {
   background: #fff;
   display: flex;
@@ -2856,6 +2988,111 @@ button {
   width: 100%;
   height: auto;
 }
+
+.fd-home-shell {
+  position: relative;
+  height: 100%;
+}
+
+.fd-sheet-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(20, 16, 12, 0.46);
+}
+
+.fd-sheet {
+  width: 100%;
+  padding: 8px 16px 20px;
+  border-radius: 16px 16px 0 0;
+  background: #fff;
+}
+
+.fd-sheet-handle {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 4px auto 12px;
+  border-radius: 2px;
+  background: #e5e6eb;
+}
+
+.fd-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fd-sheet h2 {
+  margin: 0;
+  color: #1d2129;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.fd-sheet header button {
+  width: 28px;
+  height: 28px;
+  color: #86909c;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.fd-sheet > p {
+  margin: 6px 0 14px;
+  color: #86909c;
+  font-size: 13px;
+}
+
+.fd-sheet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fd-sheet li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.fd-sheet li + li {
+  border-top: 1px solid #f2f3f5;
+}
+
+.fd-sheet li .icon-plate {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.fd-sheet li .icon-svg,
+.fd-sheet li .brand-logo {
+  width: 26px;
+  height: 26px;
+}
+
+.fd-sheet li > span {
+  flex: 1;
+  color: #1d2129;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.fd-sheet li > button {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: #ff6a1a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+}
+
 .fd-rights h3 { margin: 0 0 10px; font-size: 18px; font-weight: 800; }
 .fd-enter {
   display: inline-flex;

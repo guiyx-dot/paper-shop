@@ -11,12 +11,13 @@ import { RedeemsPage } from './redemptions'
 import { PurchaseOrdersPage } from './purchase-orders'
 import { ShopOrdersPage } from './shop-orders'
 import { MessagesPage } from './messages'
+import { RechargePage, WorkbenchPage } from './workbench'
 import type { AdminScreen } from './model'
 import './admin.css'
 
 type NavScreen = Extract<
   AdminScreen,
-  'members' | 'redeems' | 'flows' | 'approval' | 'datacenter' | 'mall-home' | 'mall-banner' | 'mall-goods' | 'mall-category' | 'shop-orders' | 'purchase-orders' | 'messages'
+  'members' | 'redeems' | 'flows' | 'approval' | 'datacenter' | 'mall-home' | 'mall-banner' | 'mall-goods' | 'mall-category' | 'shop-orders' |   'purchase-orders' | 'messages' | 'workbench' | 'recharge'
 >
 
 type NavItem = {
@@ -29,17 +30,8 @@ type NavItem = {
 }
 
 const NAV: NavItem[] = [
-  { id: 'home', label: '首页', icon: 'home', muted: true },
-  {
-    id: 'goods',
-    label: '商品管理',
-    icon: 'goods',
-    children: [{ id: 'goods-orders', label: '发放订单', screen: 'purchase-orders' }],
-  },
-  { id: 'activity', label: '活动管理', icon: 'activity', muted: true },
-  { id: 'quota', label: '额度管理', icon: 'quota', muted: true },
-  { id: 'insure', label: '车险报价管理', icon: 'insure', muted: true },
-  { id: 'fleet', label: '运管家', icon: 'fleet', muted: true },
+  { id: 'workbench', label: '工作台', icon: 'home', screen: 'workbench' },
+  { id: 'recharge', label: '充值', icon: 'recharge', screen: 'recharge' },
   {
     id: 'audit',
     label: '审核管理',
@@ -49,12 +41,17 @@ const NAV: NavItem[] = [
       { id: 'reporter', label: '提报人审批记录', muted: true },
     ],
   },
+  { id: 'grant', label: '发放订单', icon: 'orders', screen: 'purchase-orders' },
   {
     id: 'data',
     label: '数据中心',
     icon: 'data',
     children: [{ id: 'detail', label: '明细数据', screen: 'datacenter' }],
   },
+  { id: 'activity', label: '活动管理', icon: 'activity', muted: true },
+  { id: 'quota', label: '额度管理', icon: 'quota', muted: true },
+  { id: 'insure', label: '车险报价管理', icon: 'insure', muted: true },
+  { id: 'fleet', label: '运管家', icon: 'fleet', muted: true },
   { id: 'user', label: '用户中心', icon: 'user', muted: true },
   { id: 'upload', label: '上传下载中心', icon: 'upload', muted: true },
   { id: 'system', label: '系统管理', icon: 'system', muted: true },
@@ -107,7 +104,9 @@ function currentNavId(screen: string) {
   if (screen === 'redeems') return 'redeems'
   if (screen === 'flows') return 'flows'
   if (screen === 'shop-orders') return 'shop-orders'
-  if (screen === 'purchase-orders') return 'goods-orders'
+  if (screen === 'purchase-orders') return 'grant'
+  if (screen === 'workbench') return 'workbench'
+  if (screen === 'recharge') return 'recharge'
   if (screen === 'mall-home') return 'mall-home'
   if (screen === 'mall-banner') return 'mall-banner'
   if (screen === 'mall-goods') return 'mall-goods'
@@ -131,6 +130,7 @@ function NavIcon({ name }: { name: string }) {
     'aria-hidden': true,
   }
   if (name === 'home') return <svg {...common}><path d="M2.4 7.2 8 2.6l5.6 4.6V13.4H9.6V9.2H6.4v4.2H2.4V7.2z" /></svg>
+  if (name === 'recharge') return <svg {...common}><rect x="2.4" y="4" width="11.2" height="8" rx="1.4" /><path d="M2.4 7h11.2" /></svg>
   if (name === 'mall') return <svg {...common}><rect x="2.4" y="3.2" width="11.2" height="9.6" rx="1.4" /><path d="M5.2 3.2v9.6M10.8 3.2v9.6M2.4 7.2h11.2" /></svg>
   if (name === 'mini') return <svg {...common}><rect x="5" y="2.2" width="6" height="11.6" rx="1.4" /><path d="M7 11.8h2" /></svg>
   if (name === 'goods') return <svg {...common}><path d="M3 4.2h10l-.8 8.2H3.8L3 4.2z" /><path d="M6 6.4c0 1.2.9 2 2 2s2-.8 2-2" /></svg>
@@ -247,7 +247,7 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
   const [priceNotice, setPriceNotice] = useState(place === 'merchant')
   const active = currentNavId(screen)
   const nav = place === 'mid' ? MID_NAV : NAV
-  const [opened, setOpened] = useState<string[]>(place === 'mid' ? ['mall', 'mini', 'store'] : ['audit'])
+  const [opened, setOpened] = useState<string[]>(place === 'mid' ? ['mall', 'mini', 'store'] : ['audit', 'data'])
   const openSet = useMemo(() => new Set(opened), [opened])
 
   const toggle = (id: string) => {
@@ -317,7 +317,7 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
             )
           })}
         </aside>
-        <main className={place === 'mid' || screen === 'datacenter' || screen === 'purchase-orders' ? `admin-main is-canvas${place === 'mid' ? ' is-mid' : ''}` : 'admin-main'}>
+        <main className={place === 'mid' || screen === 'datacenter' || screen === 'purchase-orders' || screen === 'workbench' || screen === 'recharge' ? `admin-main is-canvas${place === 'mid' ? ' is-mid' : ''}` : 'admin-main'}>
           {screen === 'mall-home' ? <MallHomePage /> : null}
           {screen === 'mall-banner' ? <MallBannerPage /> : null}
           {screen === 'mall-goods' ? <MallGoodsPage /> : null}
@@ -327,6 +327,8 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
           {screen === 'flows' ? <PointFlowsPage /> : null}
           {screen === 'shop-orders' ? <ShopOrdersPage /> : null}
           {screen === 'messages' ? <MessagesPage /> : null}
+          {screen === 'workbench' ? <WorkbenchPage /> : null}
+          {screen === 'recharge' ? <RechargePage /> : null}
           {screen === 'purchase-orders' ? <PurchaseOrdersPage /> : null}
           {screen === 'datacenter' ? <DatacenterPage /> : null}
           {screen === 'approval-buy' ? <ApprovalBuyPage /> : null}
@@ -343,7 +345,9 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
             screen !== 'flows' &&
             screen !== 'shop-orders' &&
             screen !== 'purchase-orders' &&
-            screen !== 'messages') ? (
+            screen !== 'messages' &&
+            screen !== 'workbench' &&
+            screen !== 'recharge') ? (
             <ApprovalListPage />
           ) : null}
         </main>
@@ -356,7 +360,7 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
 
 export default function AdminApp({ place = 'merchant' }: { place?: 'merchant' | 'mid' }) {
   return (
-    <AdminProvider initialScreen={place === 'mid' ? 'mall-home' : 'approval'}>
+    <AdminProvider initialScreen={place === 'mid' ? 'mall-home' : 'workbench'}>
       <Shell place={place} />
     </AdminProvider>
   )

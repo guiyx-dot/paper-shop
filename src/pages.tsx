@@ -361,9 +361,9 @@ function isGiftPack(id?: string) {
   return id === GIFT_PACK_ID
 }
 
-function openBenefitAsset(go: (screen: Screen) => void, productId: string, fromOrderId?: string) {
+function openBenefitAsset(go: (screen: Screen) => void, productId: string, fromOrderId?: string, from?: ZoneFrom) {
   if (productId === CORP_PAY_ID) go({ name: 'corp-pay', fromOrderId })
-  else if (productId === GOLD_PRODUCT_ID) go({ name: 'gold-wallet', fromOrderId })
+  else if (productId === GOLD_PRODUCT_ID) go({ name: 'gold-withdraw', fromOrderId, from })
   else if (isGiftPack(productId)) go({ name: 'my-benefits', fromOrderId, tab: 'packs' })
   else go({ name: 'my-benefits', fromOrderId, tab: 'cards' })
 }
@@ -592,7 +592,7 @@ export function DetailPage({
       </div>
       <div className="bottom-cta">
         {benefitFinished ? (
-          <button className="btn-primary" type="button" onClick={() => openBenefitAsset(go, product.id)}>
+          <button className="btn-primary" type="button" onClick={() => openBenefitAsset(go, product.id, undefined, from)}>
             {benefitCtaLabel(product.id)}
           </button>
         ) : !canAny ? (
@@ -833,7 +833,7 @@ export function SuccessPage({ orderId, from }: { orderId: string; from?: ZoneFro
             <button
               className="btn-primary"
               type="button"
-              onClick={() => openBenefitAsset(go, order.productId, order.id)}
+              onClick={() => openBenefitAsset(go, order.productId, order.id, from)}
             >
               {benefitCtaLabel(order.productId)}
             </button>
@@ -848,6 +848,53 @@ export function SuccessPage({ orderId, from }: { orderId: string; from?: ZoneFro
         )}
       </div>
     </div>
+  )
+}
+
+export function GoldWithdrawPage({ fromOrderId, from }: { fromOrderId?: string; from?: ZoneFrom }) {
+  const { go } = useStore()
+
+  return (
+    <WxChrome
+      className="gold-withdraw-page"
+      title="提取"
+      onBack={() =>
+        fromOrderId
+          ? go({ name: 'success', orderId: fromOrderId })
+          : go({ name: 'detail', productId: GOLD_PRODUCT_ID, from })
+      }
+    >
+      <section className="gw-card">
+        <h2>提取到收款账户</h2>
+        <div className="gw-account">
+          <div>
+            <span className="gw-alipay">支</span>
+            <span>(**** 1101)</span>
+          </div>
+          <span>切换收款账号 ›</span>
+        </div>
+        <div className="gw-avail">
+          可用额度 <strong>1.00</strong>
+        </div>
+      </section>
+      <section className="gw-card">
+        <h2>请选择要提取的充值记录</h2>
+        <p className="gw-tip">·如需转出至微信红包，请前往【支车宝】微信服务号操作。</p>
+        <div className="gw-record">
+          <div className="gw-record-top">
+            <div>
+              <b>¥1.00</b>
+              <span>新车权益</span>
+            </div>
+            <div className="gw-record-side">
+              <button type="button">立即提取</button>
+              <em>上传凭证即可提取</em>
+            </div>
+          </div>
+          <p>预计到账金额 1.00</p>
+        </div>
+      </section>
+    </WxChrome>
   )
 }
 

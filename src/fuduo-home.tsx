@@ -1,4 +1,5 @@
 import { useMemo, useState, type MouseEvent, type ReactNode } from 'react'
+import { ProductIcon } from './icons'
 import { useMallConfig } from './shop-catalog'
 import { useStore } from './store'
 import type { Screen } from './types'
@@ -95,6 +96,11 @@ function Mark({ color, children }: { color: string; children: ReactNode }) {
   )
 }
 
+const REDEEM_PICKS = [
+  { id: 'gold', name: '通用金' },
+  { id: 'alipay', name: '支付宝通用券' },
+]
+
 export function FuduoHome({ allowH5 }: { allowH5: boolean }) {
   const { go } = useStore()
   const config = useMallConfig()
@@ -104,6 +110,7 @@ export function FuduoHome({ allowH5 }: { allowH5: boolean }) {
   )
   const [tab, setTab] = useState('')
   const [bannerIndex, setBannerIndex] = useState(0)
+  const [sheet, setSheet] = useState(true)
   const activeId = categories.some((item) => item.id === tab) ? tab : (categories[0]?.id ?? '')
   const feed = config.goods.filter((item) => item.onShelf && item.categoryId === activeId)
   const banners = useMemo(
@@ -138,6 +145,7 @@ export function FuduoHome({ allowH5 }: { allowH5: boolean }) {
   }
 
   return (
+    <div className="fd-home-shell">
     <div className="page fd-home" onClick={onPageClick}>
       <div className="fd-wrap">
         <div
@@ -322,6 +330,35 @@ export function FuduoHome({ allowH5 }: { allowH5: boolean }) {
           </button>
         ))}
       </div>
+    </div>
+    {sheet ? (
+      <div className="fd-sheet-mask" onClick={() => setSheet(false)}>
+        <section className="fd-sheet" onClick={(event) => event.stopPropagation()}>
+          <i className="fd-sheet-handle" />
+          <header>
+            <h2>权益专区兑换</h2>
+            <button type="button" aria-label="关闭" onClick={() => setSheet(false)}>
+              ×
+            </button>
+          </header>
+          <p>您有可兑换的权益，可直接点击去兑换。</p>
+          <ul>
+            {REDEEM_PICKS.map((item) => (
+              <li key={item.id}>
+                <ProductIcon id={item.id} />
+                <span>{item.name}</span>
+                <button
+                  type="button"
+                  onClick={() => go({ name: 'detail', productId: item.id, from: 'benefit-zone' })}
+                >
+                  去兑换
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    ) : null}
     </div>
   )
 }

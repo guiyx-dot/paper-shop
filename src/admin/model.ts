@@ -114,6 +114,8 @@ export type AdminScreen =
   | 'shop-orders'
   | 'purchase-orders'
   | 'messages'
+  | 'workbench'
+  | 'recharge'
 
 export function money(n: number) {
   return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

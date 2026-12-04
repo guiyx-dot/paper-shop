@@ -381,31 +381,36 @@ function orderTone(item: ListOrder) {
   return 'is-ok'
 }
 
+export function buildPurchaseRows(orders: AdminOrder[], users: IssuedUser[], freshOrderId?: string) {
+  const latest = orders
+    .filter((item) => item.source === 'approval' && (item.listStatus || '发放成功') === '发放成功')
+    .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))[0]
+  const fullSeed = SEED.find((item) => item.grant === 'all')
+  const fullSource = latest ? fromPaid(latest, users, latest.id === freshOrderId) : fullSeed
+  const total = fullSource && fullSource.claimTotal > 0 ? fullSource.claimTotal : 129
+  const full = fullSource
+    ? { ...fullSource, status: '发放成功' as const, grant: 'all' as const, claimed: Math.max(1, Math.round(total * 0.1)), claimTotal: total, expireLabel: '【有效期剩余：90天】' }
+    : null
+  const second = SEED.find((item) => item.id === '202611041050000002')
+  const third = SEED.find((item) => item.grant === 'partial')
+  const fourth = SEED.find((item) => item.id === '202611040920000004')
+  const pinned = new Set([full?.id, second?.id, third?.id, fourth?.id])
+  const rest = SEED.filter((item) => item.grant !== 'all' && !pinned.has(item.id)).sort((a, b) =>
+    a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,
+  )
+  return [full, second, third, fourth, ...rest].filter((item): item is ListOrder => Boolean(item))
+}
+
 export function PurchaseOrdersPage() {
   const { orders, users, approvalDraft, go } = useAdmin()
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('all')
   const [draft, setDraft] = useState<Filters>(EMPTY_FILTERS)
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
 
-  const rows = useMemo(() => {
-    const latest = orders
-      .filter((item) => item.source === 'approval' && (item.listStatus || '发放成功') === '发放成功')
-      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))[0]
-    const fullSeed = SEED.find((item) => item.grant === 'all')
-    const fullSource = latest ? fromPaid(latest, users, latest.id === approvalDraft?.orderId) : fullSeed
-    const total = fullSource && fullSource.claimTotal > 0 ? fullSource.claimTotal : 129
-    const full = fullSource
-      ? { ...fullSource, status: '发放成功' as const, grant: 'all' as const, claimed: Math.max(1, Math.round(total * 0.1)), claimTotal: total, expireLabel: '【有效期剩余：90天】' }
-      : null
-    const second = SEED.find((item) => item.id === '202611041050000002')
-    const third = SEED.find((item) => item.grant === 'partial')
-    const fourth = SEED.find((item) => item.id === '202611040920000004')
-    const pinned = new Set([full?.id, second?.id, third?.id, fourth?.id])
-    const rest = SEED.filter((item) => item.grant !== 'all' && !pinned.has(item.id)).sort((a, b) =>
-      a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0,
-    )
-    return [full, second, third, fourth, ...rest].filter((item): item is ListOrder => Boolean(item))
-  }, [orders, users, approvalDraft?.orderId])
+  const rows = useMemo(
+    () => buildPurchaseRows(orders, users, approvalDraft?.orderId),
+    [orders, users, approvalDraft?.orderId],
+  )
 
   const shown = rows.filter((item) => {
     if (tab !== 'all' && item.status !== tab) return false
