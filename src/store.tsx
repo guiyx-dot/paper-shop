@@ -139,6 +139,13 @@ export function isGiftPackBenefit(id: string) {
   return id === GIFT_PACK_ID
 }
 
+function benefitRedeemScreen(productId: string): Screen {
+  if (productId === 'corp-pay') return { name: 'corp-pay' }
+  if (productId === GOLD_PRODUCT_ID) return { name: 'gold-wallet' }
+  if (isGiftPackBenefit(productId)) return { name: 'my-benefits', tab: 'packs' }
+  return { name: 'my-benefits', tab: 'cards' }
+}
+
 function sumCoupons(coupons: CouponHold[]) {
   return round2(coupons.reduce((sum, item) => sum + item.value, 0))
 }
@@ -436,11 +443,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ...data.ledger,
         ],
       })
-      setScreen({
-        name: 'success',
-        orderId: order.id,
-        from: screen.name === 'detail' ? screen.from : undefined,
-      })
+      setScreen(benefitRedeemScreen(product.id))
       return order
     }
 

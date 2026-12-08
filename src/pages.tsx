@@ -4,6 +4,7 @@ import { NavBar, StatusBar } from './components'
 import { FuduoHome } from './fuduo-home'
 import { pointCost, useMallConfig } from './shop-catalog'
 import { loadShopOrders } from './admin/shop-orders'
+import { benefitSeedOrder } from './shop-pages'
 import { GOLD_PRODUCT_ID, useStore } from './store'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import type { BenefitChannel, GiftPackItem, PayMethod, Product, RightsTab, Screen, ZoneFrom } from './types'
@@ -754,17 +755,27 @@ function zoneReturnLabel(from?: ZoneFrom, screenName?: string) {
   return '返回商城'
 }
 
-export function SuccessPage({ orderId, from }: { orderId: string; from?: ZoneFrom }) {
+export function SuccessPage({
+  orderId,
+  from,
+  returnTo,
+}: {
+  orderId: string
+  from?: ZoneFrom
+  returnTo?: 'shop-points'
+}) {
   const { go, orders, productById, homeLayout } = useStore()
-  const order = orders.find((item) => item.id === orderId)
+  const order = orders.find((item) => item.id === orderId) ?? benefitSeedOrder(orderId)
   if (!order) return null
   const product = productById(order.productId)
   const listScreen =
-    homeLayout === 'zones' && (from === 'points-zone' || product?.zone === 'points')
-      ? { name: 'points-zone' as const }
-      : homeLayout === 'zones' && (from === 'benefit-zone' || product?.zone === 'benefit')
-        ? { name: 'benefit-zone' as const }
-        : { name: 'mall' as const }
+    returnTo === 'shop-points'
+      ? { name: 'shop-points' as const }
+      : homeLayout === 'zones' && (from === 'points-zone' || product?.zone === 'points')
+        ? { name: 'points-zone' as const }
+        : homeLayout === 'zones' && (from === 'benefit-zone' || product?.zone === 'benefit')
+          ? { name: 'benefit-zone' as const }
+          : { name: 'mall' as const }
 
   return (
     <div className="page success-page">
@@ -838,7 +849,7 @@ export function SuccessPage({ orderId, from }: { orderId: string; from?: ZoneFro
               {benefitCtaLabel(order.productId)}
             </button>
             <button className="btn-text" onClick={() => go(listScreen)}>
-              {zoneReturnLabel(from, listScreen.name)}
+              {returnTo === 'shop-points' ? '返回会员积分' : zoneReturnLabel(from, listScreen.name)}
             </button>
           </>
         ) : (

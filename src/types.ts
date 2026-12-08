@@ -16,7 +16,7 @@ export type Screen =
   | { name: 'benefit-zone' }
   | { name: 'benefit-channel'; channel: BenefitChannel }
   | { name: 'detail'; productId: string; channel?: BenefitChannel; from?: ZoneFrom }
-  | { name: 'success'; orderId: string; from?: ZoneFrom }
+  | { name: 'success'; orderId: string; from?: ZoneFrom; returnTo?: 'shop-points' }
   | { name: 'corp-pay'; fromOrderId?: string }
   | { name: 'gold-wallet'; fromOrderId?: string }
   | { name: 'gold-withdraw'; fromOrderId?: string; from?: ZoneFrom }

@@ -25,7 +25,7 @@ function useConsole() {
 function Screen() {
   const { screen } = useStore()
   if (screen.name === 'detail') return <DetailPage productId={screen.productId} channel={screen.channel} from={screen.from} />
-  if (screen.name === 'success') return <SuccessPage orderId={screen.orderId} from={screen.from} />
+  if (screen.name === 'success') return <SuccessPage orderId={screen.orderId} from={screen.from} returnTo={screen.returnTo} />
   if (screen.name === 'corp-pay') return <CorpPayPage fromOrderId={screen.fromOrderId} />
   if (screen.name === 'gold-wallet') return <GoldWalletPage fromOrderId={screen.fromOrderId} />
   if (screen.name === 'gold-withdraw') return <GoldWithdrawPage fromOrderId={screen.fromOrderId} from={screen.from} />

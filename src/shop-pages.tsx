@@ -5,6 +5,7 @@ import { appendShopOrder, listShopRedeems, orderTimeValue } from './admin/shop-o
 import { loadRedeems } from './admin/redemptions'
 import { pointCost, useMallConfig, type ShopGood } from './shop-catalog'
 import { peekConsumer, useStore } from './store'
+import type { Order } from './types'
 
 function coverText(name: string) {
   return name.replace(/【[^】]*】/g, '').trim().slice(0, 2)
@@ -211,13 +212,25 @@ function shopStatus(status: string) {
   return '已完成'
 }
 
-const BENEFIT_SEED: PointsRow[] = [
-  { id: 'BZ20261102001', productName: '通用金', time: '2026-11-02 14:20:18', cost: 500, status: '已完成' },
-  { id: 'BZ20261028002', productName: '支付宝通用券', time: '2026-10-28 10:06:33', cost: 500, status: '已完成' },
-  { id: 'BZ20261021003', productName: '支付宝通用券plus', time: '2026-10-21 16:42:09', cost: 500, status: '已完成' },
-  { id: 'BZ20261015004', productName: '微信立减金', time: '2026-10-15 09:18:47', cost: 200, status: '已完成' },
-  { id: 'BZ20261005005', productName: '万佳乐权益大礼包', time: '2026-10-05 19:03:26', cost: 100, status: '已完成' },
+const BENEFIT_SEED_ORDERS: Order[] = [
+  { id: 'BZ20261102001', productId: 'gold', productName: '通用金', cost: 500, time: '2026-11-02 14:20:18', expireDate: '2027年1月31日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 500, received: 500 },
+  { id: 'BZ20261028002', productId: 'alipay', productName: '支付宝通用券', cost: 500, time: '2026-10-28 10:06:33', expireDate: '2027年1月26日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 500, received: 500 },
+  { id: 'BZ20261021003', productId: 'alipay-plus', productName: '支付宝通用券plus', cost: 500, time: '2026-10-21 16:42:09', expireDate: '2027年1月19日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 500, received: 500 },
+  { id: 'BZ20261015004', productId: 'wechat', productName: '微信立减金', cost: 200, time: '2026-10-15 09:18:47', expireDate: '2027年1月13日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 200, received: 200 },
+  { id: 'BZ20261005005', productId: 'gift-pack', productName: '万佳乐权益大礼包', cost: 100, time: '2026-10-05 19:03:26', expireDate: '2027年1月3日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 100, received: 0 },
 ]
+
+const BENEFIT_SEED: PointsRow[] = BENEFIT_SEED_ORDERS.map((item) => ({
+  id: item.id,
+  productName: item.productName,
+  time: item.time,
+  cost: item.cost,
+  status: '已完成',
+}))
+
+export function benefitSeedOrder(id: string) {
+  return BENEFIT_SEED_ORDERS.find((item) => item.id === id)
+}
 
 function listZoneRedeems(): PointsRow[] {
   const live = peekConsumer()
@@ -295,7 +308,12 @@ export function ShopPointsPage() {
       {orders.length === 0 ? <p className="shop-empty">{tab === 'zone' ? '还没有专区权益兑换' : '还没有商城权益兑换'}</p> : null}
       <div className="shop-list">
         {orders.map((item) => (
-          <button key={item.id} type="button" className="shop-row">
+          <button
+            key={item.id}
+            type="button"
+            className="shop-row"
+            onClick={tab === 'zone' ? () => go({ name: 'success', orderId: item.id, returnTo: 'shop-points' }) : undefined}
+          >
             <div>
               <h4>{item.productName}</h4>
               <p>
