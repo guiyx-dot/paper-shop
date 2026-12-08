@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { StoreProvider, useStore } from './store'
-import { BenefitChannelPage, BenefitZonePage, CorpPayPage, DetailPage, GiftPackPage, GoldWalletPage, GoldWithdrawPage, LaborExtractPage, MallPage, MinePage, PointsZonePage, RecordsPage, RightsPage, SuccessPage, TabBar } from './pages'
+import { BenefitChannelPage, BenefitZonePage, CorpPayPage, DetailPage, GiftPackPage, GoldWalletPage, GoldWithdrawPage, LaborExtractPage, MallPage, MinePage, PointsZonePage, RecordsPage, RedPacketPage, RightsPage, SuccessPage, TabBar } from './pages'
 import { ZcbMemberPage } from './zcb-pages'
 import { ShopDetailPage, ShopPointsPage, ShopShelfPage } from './shop-pages'
 import AdminApp from './admin/AdminApp'
@@ -28,6 +28,7 @@ function Screen() {
   if (screen.name === 'success') return <SuccessPage orderId={screen.orderId} from={screen.from} returnTo={screen.returnTo} />
   if (screen.name === 'corp-pay') return <CorpPayPage fromOrderId={screen.fromOrderId} />
   if (screen.name === 'gold-wallet') return <GoldWalletPage fromOrderId={screen.fromOrderId} />
+  if (screen.name === 'red-packets') return <RedPacketPage />
   if (screen.name === 'gold-withdraw') return <GoldWithdrawPage fromOrderId={screen.fromOrderId} from={screen.from} />
   if (screen.name === 'my-benefits') return <RightsPage fromOrderId={screen.fromOrderId} tab={screen.tab} />
   if (screen.name === 'gift-pack') return <GiftPackPage packId={screen.packId} fromOrderId={screen.fromOrderId} />

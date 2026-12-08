@@ -97,7 +97,7 @@ function Mark({ color, children }: { color: string; children: ReactNode }) {
 }
 
 const REDEEM_PICKS = [
-  { id: 'gold', name: '通用金' },
+  { id: 'gold', name: '通用币' },
   { id: 'alipay', name: '支付宝通用券' },
 ]
 

@@ -15,7 +15,7 @@ function money(n: number) {
 
 function zonePayHint(generalPoints: number, goldBalance: number, couponTotal: number) {
   const parts = [`${generalPoints} 积分`]
-  if (goldBalance > 0) parts.push(`通用金 ${money(goldBalance)}`)
+  if (goldBalance > 0) parts.push(`通用币 ${money(goldBalance)}`)
   if (couponTotal > 0) parts.push(`券 ${money(couponTotal)}`)
   return `任选一种支付 · ${parts.join(' · ')}`
 }
@@ -489,7 +489,7 @@ export function DetailPage({
   const canAny = product.zone === 'benefit' ? !reason : pointsQuote.ok || goldQuote.ok || couponQuote.ok
   const afterPoints = (product.zone === 'points' ? generalPoints : points) - (product.zone === 'benefit' ? batchCost : quote.pointsPaid)
   const selectedCouponId = couponId ?? couponQuote.couponProductId
-  const payUnit = payWith === 'gold' ? '通用金' : payWith === 'coupon' ? couponQuote.label : '积分'
+  const payUnit = payWith === 'gold' ? '通用币' : payWith === 'coupon' ? couponQuote.label : '积分'
   const latestBenefitOrder = orders.find((item) => item.productId === product.id)
   const benefitFinished = product.zone === 'benefit' && quotaLeft <= 0 && Boolean(latestBenefitOrder)
   const giftPack = isGiftPack(product.id)
@@ -519,7 +519,7 @@ export function DetailPage({
         ) : (
           <Row label="当前会员积分" value={`${points} 积分`} />
         )}
-        {product.zone === 'points' ? <Row label="通用金余额" value={`${money(goldBalance)}`} /> : null}
+        {product.zone === 'points' ? <Row label="通用币余额" value={`${money(goldBalance)}`} /> : null}
         {product.zone === 'points' ? (
           <Row
             label="抵扣券"
@@ -539,7 +539,7 @@ export function DetailPage({
               giftPack
                 ? '权益放入「我的礼包」，可查看礼包内容'
                 : product.id === 'gold'
-                  ? '入通用金余额，可兑积分专区'
+                  ? '入通用币余额，可兑积分专区'
                   : product.id === CORP_PAY_ID
                     ? '跳转因公付（企业权益）使用'
                     : '入抵扣券，可兑积分专区'
@@ -551,7 +551,7 @@ export function DetailPage({
             label="本次支付"
             value={
               payWith === 'gold'
-                ? `通用金 ${money(product.cost)}（余额 ${money(goldBalance)}）`
+                ? `通用币 ${money(product.cost)}（余额 ${money(goldBalance)}）`
                 : payWith === 'coupon'
                   ? `${couponQuote.label} ${money(product.cost)}（持有 ${money(coupons.find((item) => item.productId === (couponId ?? couponQuote.couponProductId))?.value ?? couponTotal)}）`
                   : `${product.cost} 积分`
@@ -586,8 +586,8 @@ export function DetailPage({
                 ? `${product.usage} 兑成后点「查看权益」进入我的礼包。`
                 : product.id === CORP_PAY_ID
                   ? `${product.usage} 兑成后点击跳转至因公付（企业权益）。`
-                  : `${product.usage} 兑成${product.id === 'gold' ? '通用金余额' : '抵扣券'}后，可在积分专区选择对应方式支付。`
-              : '支付时竖向选择积分、通用金或抵扣券，一次只用一种。余额不够请先兑权益专区，或改用其他方式。'}
+                  : `${product.usage} 兑成${product.id === 'gold' ? '通用币余额' : '抵扣券'}后，可在积分专区选择对应方式支付。`
+              : '支付时竖向选择积分、通用币或抵扣券，一次只用一种。余额不够请先兑权益专区，或改用其他方式。'}
         </p>
       </div>
       </div>
@@ -647,7 +647,7 @@ export function DetailPage({
                 >
                   <PayMark id="gold" />
                   <span className="pay-row-body">
-                    <span className="pay-row-title">通用金</span>
+                    <span className="pay-row-title">通用币</span>
                     <span className="pay-row-sub">
                       {goldQuote.ok ? `余额 ${money(goldBalance)}` : `余额 ${money(goldBalance)}，不足 ${money(product.cost)}`}
                     </span>
@@ -694,21 +694,6 @@ export function DetailPage({
                   </button>
                 )}
               </div>
-            ) : (
-              <p className="modal-sub">
-                {giftPack
-                  ? `当前会员积分：${points}，一次兑换整份礼包`
-                  : `当前会员积分：${points}，一次兑完剩余 ${quotaLeft} 份`}
-              </p>
-            )}
-            {product.zone === 'benefit' ? (
-              <p className="modal-tip">
-                {giftPack
-                  ? '兑换后权益放入「我的礼包」，可查看本次礼包内容'
-                  : product.id === CORP_PAY_ID
-                    ? `到账约 ${received} 元因公付额度，兑换后点击跳转使用`
-                    : `到账约 ${received} 元${product.name}${product.id === 'gold' ? '（计入通用金余额）' : '（计入抵扣券）'}，之后可在积分专区支付`}
-              </p>
             ) : null}
             <button
               className="btn-primary"
@@ -794,7 +779,7 @@ export function SuccessPage({
         <h2>兑换成功</h2>
         <p>
           {order.payWith === 'gold'
-            ? `已用通用金 ${money(order.goldPaid ?? 0)}${(order.pointsPaid ?? 0) > 0 ? `，积分补 ${money(order.pointsPaid ?? 0)}` : ''}`
+            ? `已用通用币 ${money(order.goldPaid ?? 0)}${(order.pointsPaid ?? 0) > 0 ? `，积分补 ${money(order.pointsPaid ?? 0)}` : ''}`
             : order.payWith === 'coupon'
               ? `已用${order.payLabel ?? '抵扣券'}抵扣 ${money(order.couponPaid ?? 0)}${(order.pointsPaid ?? 0) > 0 ? `，积分补 ${money(order.pointsPaid ?? 0)}` : ''}`
               : `${order.cost} 积分已扣除`}
@@ -805,7 +790,7 @@ export function SuccessPage({
           <p>
             {order.productId === CORP_PAY_ID
               ? `到账 ${order.received} 元因公付额度，点击跳转即可使用`
-              : `到账 ${order.received} 元${order.productId === 'gold' ? '通用金' : '抵扣券'}，可在积分专区支付`}
+              : `到账 ${order.received} 元${order.productId === 'gold' ? '通用币' : '抵扣券'}，可在积分专区支付`}
           </p>
         ) : null}
       </div>
@@ -822,13 +807,13 @@ export function SuccessPage({
         <Row
           label="支付方式"
           value={
-            order.payWith === 'gold' ? '通用金余额' : order.payWith === 'coupon' ? `${order.payLabel ?? '抵扣券'}` : '积分'
+            order.payWith === 'gold' ? '通用币余额' : order.payWith === 'coupon' ? `${order.payLabel ?? '抵扣券'}` : '积分'
           }
         />
         {(order.pointsPaid ?? order.cost) > 0 && order.payWith !== 'gold' && order.payWith !== 'coupon' ? (
           <Row label="消耗积分" value={`-${order.cost} 积分`} accent />
         ) : null}
-        {(order.goldPaid ?? 0) > 0 ? <Row label="消耗通用金" value={`-${money(order.goldPaid ?? 0)}`} accent /> : null}
+        {(order.goldPaid ?? 0) > 0 ? <Row label="消耗通用币" value={`-${money(order.goldPaid ?? 0)}`} accent /> : null}
         {(order.couponPaid ?? 0) > 0 ? (
           <Row label={`消耗${order.payLabel ?? '抵扣券'}`} value={`-${money(order.couponPaid ?? 0)}`} accent />
         ) : null}
@@ -862,25 +847,57 @@ export function SuccessPage({
   )
 }
 
+function WechatMark() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="12" fill="#07c160" />
+      <path
+        d="M9.2 8.2c-2.3.2-4 1.6-4 3.4 0 1 .6 1.9 1.5 2.6l-.4 1.3 1.5-.8c.5.2 1 .3 1.5.3.2 0 .4 0 .6-.1-.1-.3-.2-.7-.2-1 0-2 1.9-3.6 4.2-3.6.2 0 .3 0 .5.1-.4-1.3-2-2.3-4.2-2.2zm-1.3 2.1a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zm2.6 0a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1z"
+        fill="#fff"
+      />
+      <path
+        d="M16.6 11.2c-2 0-3.6 1.4-3.6 3.1s1.6 3.1 3.6 3.1c.4 0 .8-.1 1.2-.2l1.2.6-.3-1.1c.8-.6 1.3-1.4 1.3-2.4 0-1.7-1.6-3.1-3.4-3.1zm-1.2 2.3a.4.4 0 1 1 0-.8.4.4 0 0 1 0 .8zm2.4 0a.4.4 0 1 1 0-.8.4.4 0 0 1 0 .8z"
+        fill="#fff"
+      />
+    </svg>
+  )
+}
+
 export function GoldWithdrawPage({ fromOrderId, from }: { fromOrderId?: string; from?: ZoneFrom }) {
   const { go } = useStore()
+  const [step, setStep] = useState<'list' | 'done'>('list')
+  const backToDetail = () =>
+    fromOrderId ? go({ name: 'success', orderId: fromOrderId }) : go({ name: 'detail', productId: GOLD_PRODUCT_ID, from })
+
+  if (step === 'done') {
+    return (
+      <WxChrome className="gold-withdraw-page" title="转出成功" onBack={() => setStep('list')}>
+        <div className="gw-result">
+          <div className="gw-check" aria-hidden="true">
+            ✓
+          </div>
+          <p>
+            已成功提交转出申请，请留意审核结果短信。审核通过后，请在24小时内通过【支车宝】微信服务号领取，逾期未领取将失效，需重新提交转出申请
+          </p>
+          <p>转出1000.00元，扣除手续费0元，将实际到账1000元</p>
+          <button type="button" onClick={() => go({ name: 'gold-wallet' })}>
+            返回通用币
+          </button>
+        </div>
+      </WxChrome>
+    )
+  }
 
   return (
-    <WxChrome
-      className="gold-withdraw-page"
-      title="提取"
-      onBack={() =>
-        fromOrderId
-          ? go({ name: 'success', orderId: fromOrderId })
-          : go({ name: 'detail', productId: GOLD_PRODUCT_ID, from })
-      }
-    >
+    <WxChrome className="gold-withdraw-page" title="提取" onBack={backToDetail}>
       <section className="gw-card">
         <h2>提取到收款账户</h2>
         <div className="gw-account">
           <div>
-            <span className="gw-alipay">支</span>
-            <span>(**** 1101)</span>
+            <span className="gw-wx">
+              <WechatMark />
+            </span>
+            <span>支车宝会员</span>
           </div>
           <span>切换收款账号 ›</span>
         </div>
@@ -898,8 +915,9 @@ export function GoldWithdrawPage({ fromOrderId, from }: { fromOrderId?: string; 
               <span>新车权益</span>
             </div>
             <div className="gw-record-side">
-              <button type="button">立即提取</button>
-              <em>上传凭证即可提取</em>
+              <button type="button" onClick={() => setStep('done')}>
+                立即提取
+              </button>
             </div>
           </div>
           <p>预计到账金额 1.00</p>
@@ -909,26 +927,85 @@ export function GoldWithdrawPage({ fromOrderId, from }: { fromOrderId?: string; 
   )
 }
 
+const GOLD_LEDGER = [
+  {
+    title: '转出至微信',
+    note: '*请点击进去领取红包',
+    time: '2026-07-01 10:44:58',
+    amount: -1000,
+    remain: 0,
+  },
+  {
+    title: '平台充值',
+    note: '*支持转出方式：微信',
+    time: '2026-11-16 15:50:39',
+    amount: 1,
+    remain: 3,
+  },
+  {
+    title: '平台充值',
+    note: '*支持转出方式：微信',
+    time: '2026-11-16 15:22:49',
+    amount: 1,
+    remain: 2,
+  },
+  {
+    title: '平台充值',
+    note: '*支持转出方式：支付宝',
+    time: '2026-10-16 09:14:49',
+    amount: 1,
+    remain: 1,
+  },
+  {
+    title: '额度过期',
+    note: '',
+    time: '2026-08-20 00:00:03',
+    amount: -1,
+    remain: 0,
+  },
+]
+
+function ledgerMoney(n: number) {
+  const text = Math.abs(n).toFixed(2)
+  return n > 0 ? `+${text}` : `-${text}`
+}
+
 export function GoldWalletPage({ fromOrderId }: { fromOrderId?: string }) {
-  const { go, goldBalance, orders } = useStore()
-  const rows = orders.filter((item) => item.productId === GOLD_PRODUCT_ID || item.payWith === 'gold')
+  const { go } = useStore()
 
   return (
     <div className="page gold-wallet-page">
-      <StatusBar />
-      <NavBar
-        title="通用金"
-        onBack={() => (fromOrderId ? go({ name: 'success', orderId: fromOrderId }) : go({ name: 'mall' }))}
-      />
-      <p className="gold-kicker">通用金 | 您的专属积分</p>
-      <div className="gold-card">
-        <div className="gold-card-top">
-          <span>可用额度</span>
-          <span className="gold-hint">提取说明</span>
-        </div>
-        <div className="gold-amount">{money(goldBalance)}</div>
-        <div className="gold-coin" aria-hidden>
-          <ProductIcon id="gold" />
+      <div className="gold-hero">
+        <StatusBar />
+        <NavBar
+          title="通用币"
+          onBack={() => (fromOrderId ? go({ name: 'success', orderId: fromOrderId }) : go({ name: 'mall' }))}
+          right={
+            <div className="wx-capsule" aria-hidden="true">
+              <span>☆</span>
+              <i />
+              <span>⋯</span>
+              <i />
+              <span>○</span>
+            </div>
+          }
+        />
+        <p className="gold-kicker">
+          <i aria-hidden="true" />
+          通用币 | 您的专属积分
+        </p>
+        <div className="gold-card">
+          <div className="gold-card-top">
+            <span>可用额度</span>
+            <span className="gold-info" aria-hidden="true">
+              i
+            </span>
+            <span className="gold-hint">提取说明</span>
+          </div>
+          <div className="gold-amount">3.00</div>
+          <div className="gold-coin-art" aria-hidden="true">
+            <i />
+          </div>
         </div>
       </div>
       <button className="gold-transfer" type="button">
@@ -937,31 +1014,86 @@ export function GoldWalletPage({ fromOrderId }: { fromOrderId?: string }) {
       </button>
       <div className="gold-ledger-head">
         <h3>额度变动明细</h3>
-        <span>全部</span>
+        <span>全部 ›</span>
       </div>
       <div className="gold-ledger">
-        {rows.length === 0 ? (
-          <p className="empty">暂无明细</p>
-        ) : (
-          rows.map((item) => {
-            const inGold = item.productId === GOLD_PRODUCT_ID
-            const amount = inGold ? item.received ?? item.cost : -(item.goldPaid ?? 0)
-            return (
-              <div key={item.id} className="gold-ledger-row">
+        {GOLD_LEDGER.map((item) => {
+          const claim = item.title === '转出至微信'
+          return (
+            <div key={`${item.title}-${item.time}`} className="gold-ledger-row">
+              <div className="gold-ledger-main">
                 <div>
-                  <div className="ledger-title">{inGold ? '兑换入账' : `兑换${item.productName}`}</div>
+                  <div className="ledger-title">{item.title}</div>
+                  {item.note ? <div className="ledger-note">{item.note}</div> : null}
+                  {claim ? (
+                    <button className="gold-claim-btn" type="button" onClick={() => go({ name: 'red-packets' })}>
+                      领取到微信零钱
+                    </button>
+                  ) : null}
                   <div className="ledger-time">{item.time}</div>
                 </div>
-                <strong className={amount > 0 ? 'plus' : 'accent'}>
-                  {amount > 0 ? '+' : ''}
-                  {money(amount)}
-                </strong>
+                <div className="ledger-side">
+                  <strong className={item.amount > 0 ? 'plus' : 'minus'}>{ledgerMoney(item.amount)}</strong>
+                  <span>剩余 {item.remain.toFixed(2)}</span>
+                </div>
               </div>
-            )
-          })
-        )}
+            </div>
+          )
+        })}
       </div>
     </div>
+  )
+}
+
+const RED_PACKETS = [1, 2, 3, 4, 5]
+
+export function RedPacketPage() {
+  const { go } = useStore()
+  const [opening, setOpening] = useState<number | null>(null)
+  const [revealed, setRevealed] = useState(false)
+
+  if (opening != null) {
+    return (
+      <WxChrome className="rp-open-page" title="通用币红包" onBack={() => { setOpening(null); setRevealed(false) }}>
+        <div className="rp-cover">
+          <div className="rp-mark">福利平台</div>
+          <p>支车宝恭喜发财</p>
+          {revealed ? (
+            <div className="rp-result">
+              <div className="rp-mark">福利平台</div>
+              <p>支车宝恭喜发财</p>
+              <strong>
+                200.00<em>元</em>
+              </strong>
+            </div>
+          ) : (
+            <button className="rp-kai" type="button" onClick={() => setRevealed(true)}>
+              開
+            </button>
+          )}
+        </div>
+      </WxChrome>
+    )
+  }
+
+  return (
+    <WxChrome className="rp-list-page" title="红包领取" onBack={() => go({ name: 'gold-wallet' })}>
+      <div className="rp-list">
+        {RED_PACKETS.map((index) => (
+          <div key={index} className="rp-row">
+            <i className="rp-icon" aria-hidden="true" />
+            <div>
+              <em>待领取</em>
+              <b>通用币红包 {index}/5</b>
+              <span>¥200.00</span>
+            </div>
+            <button type="button" onClick={() => setOpening(index)}>
+              领取
+            </button>
+          </div>
+        ))}
+      </div>
+    </WxChrome>
   )
 }
 
@@ -1006,24 +1138,41 @@ export function RightsPage({ fromOrderId, tab: initialTab }: { fromOrderId?: str
             {shown.length === 0 ? (
               <p className="empty">{filter === 'charging' ? '暂无充值中的卡券' : filter === 'used' ? '暂无已使用卡券' : '暂无卡券'}</p>
             ) : (
-              shown.map((item) => (
-                <div key={item.productId} className="rights-group">
-                  <div className="rights-brand">
-                    <ProductIcon id={item.productId} />
-                    <span>{item.productId === 'wechat' ? '微信' : '支付宝'}</span>
-                  </div>
-                  <div className="rights-coupon">
-                    <div className="rights-value">
-                      <em>¥{money(item.value)}</em>
+              shown.map((item) => {
+                const count = item.productId === 'alipay' ? Math.floor(item.value / 100) : 0
+                const rest = item.productId === 'alipay' ? Math.round((item.value - count * 100) * 100) / 100 : 0
+                const pieces =
+                  count > 0
+                    ? [
+                        ...Array.from({ length: count }, (_, index) => ({
+                          ...item,
+                          value: 100,
+                          key: `${item.productId}-${index}`,
+                        })),
+                        ...(rest > 0 ? [{ ...item, value: rest, key: `${item.productId}-rest` }] : []),
+                      ]
+                    : [{ ...item, key: item.productId }]
+                return (
+                  <div key={item.productId} className="rights-group">
+                    <div className="rights-brand">
+                      <ProductIcon id={item.productId} />
+                      <span>{item.productId === 'wechat' ? '微信' : '支付宝'}</span>
                     </div>
-                    <div className="rights-copy">
-                      <div>{item.name}</div>
-                      <p>可在积分专区支付时全额抵扣</p>
-                      <p>兑换后 90 天内有效</p>
-                    </div>
+                    {pieces.map((piece) => (
+                      <div key={piece.key} className="rights-coupon">
+                        <div className="rights-value">
+                          <em>¥{money(piece.value)}</em>
+                        </div>
+                        <div className="rights-copy">
+                          <div>{piece.name}</div>
+                          <p>可在积分专区支付时全额抵扣</p>
+                          <p>兑换后 90 天内有效</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </div>
-              ))
+                )
+              })
             )}
           </div>
         </>
@@ -1322,7 +1471,7 @@ export function RecordsPage() {
               <div className="ledger-time">
                 {item.time} · {item.id}
                 {item.payWith === 'gold'
-                  ? ' · 通用金'
+                  ? ' · 通用币'
                   : item.payWith === 'coupon'
                     ? ` · ${item.payLabel ?? '券'}`
                     : ' · 积分'}

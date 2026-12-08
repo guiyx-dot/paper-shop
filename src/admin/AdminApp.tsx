@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AdminProvider, useAdmin } from './store'
 import { ApprovalBuyPage, ApprovalListPage, ApprovalPayPage } from './approval'
 import { DatacenterPage } from './datacenter'
@@ -12,12 +12,14 @@ import { PurchaseOrdersPage } from './purchase-orders'
 import { ShopOrdersPage } from './shop-orders'
 import { MessagesPage } from './messages'
 import { RechargePage, WorkbenchPage } from './workbench'
+import { MerchantLogin } from './login'
+
 import type { AdminScreen } from './model'
 import './admin.css'
 
 type NavScreen = Extract<
   AdminScreen,
-  'members' | 'redeems' | 'flows' | 'approval' | 'datacenter' | 'mall-home' | 'mall-banner' | 'mall-goods' | 'mall-category' | 'shop-orders' |   'purchase-orders' | 'messages' | 'workbench' | 'recharge'
+  'members' | 'redeems' | 'flows' | 'approval' | 'datacenter' | 'mall-home' | 'mall-banner' | 'mall-goods' | 'mall-category' | 'shop-orders' |   'purchase-orders' | 'messages' | 'workbench' | 'recharge' | 'invoices'
 >
 
 type NavItem = {
@@ -48,11 +50,7 @@ const NAV: NavItem[] = [
     icon: 'data',
     children: [{ id: 'detail', label: '明细数据', screen: 'datacenter' }],
   },
-  { id: 'activity', label: '活动管理', icon: 'activity', muted: true },
-  { id: 'quota', label: '额度管理', icon: 'quota', muted: true },
-  { id: 'insure', label: '车险报价管理', icon: 'insure', muted: true },
-  { id: 'fleet', label: '运管家', icon: 'fleet', muted: true },
-  { id: 'user', label: '用户中心', icon: 'user', muted: true },
+  { id: 'invoices', label: '发票管理', icon: 'invoice', screen: 'invoices' },
   { id: 'upload', label: '上传下载中心', icon: 'upload', muted: true },
   { id: 'system', label: '系统管理', icon: 'system', muted: true },
 ]
@@ -107,6 +105,7 @@ function currentNavId(screen: string) {
   if (screen === 'purchase-orders') return 'grant'
   if (screen === 'workbench') return 'workbench'
   if (screen === 'recharge') return 'recharge'
+  if (screen === 'invoices') return 'invoices'
   if (screen === 'mall-home') return 'mall-home'
   if (screen === 'mall-banner') return 'mall-banner'
   if (screen === 'mall-goods') return 'mall-goods'
@@ -134,16 +133,12 @@ function NavIcon({ name }: { name: string }) {
   if (name === 'mall') return <svg {...common}><rect x="2.4" y="3.2" width="11.2" height="9.6" rx="1.4" /><path d="M5.2 3.2v9.6M10.8 3.2v9.6M2.4 7.2h11.2" /></svg>
   if (name === 'mini') return <svg {...common}><rect x="5" y="2.2" width="6" height="11.6" rx="1.4" /><path d="M7 11.8h2" /></svg>
   if (name === 'goods') return <svg {...common}><path d="M3 4.2h10l-.8 8.2H3.8L3 4.2z" /><path d="M6 6.4c0 1.2.9 2 2 2s2-.8 2-2" /></svg>
-  if (name === 'activity') return <svg {...common}><rect x="2.6" y="3.4" width="10.8" height="9.4" rx="1.4" /><path d="M5 2.6v2M11 2.6v2M2.6 6.4h10.8" /></svg>
-  if (name === 'quota') return <svg {...common}><circle cx="8" cy="8" r="5.4" /><path d="M8 5.2v3.2l2.2 1.4" /></svg>
-  if (name === 'insure') return <svg {...common}><path d="M8 2.6 13.2 5v3.6c0 3-2.2 4.8-5.2 5.8-3-1-5.2-2.8-5.2-5.8V5L8 2.6z" /></svg>
-  if (name === 'fleet') return <svg {...common}><rect x="2.2" y="5.2" width="8.4" height="5.2" rx="1" /><path d="M10.6 7.2h2.2l1 1.6v1.6h-3.2" /><circle cx="5" cy="11.6" r="1" /><circle cx="11.4" cy="11.6" r="1" /></svg>
   if (name === 'audit') return <svg {...common}><path d="M4 2.8h6.2L13.2 6v7.2H4V2.8z" /><path d="M10.2 2.8V6h3" /><path d="M6.2 8.4h4M6.2 10.8h3.2" /></svg>
   if (name === 'orders') return <svg {...common}><path d="M3.2 3.2h9.6v10.2l-1.8-1.2-1.6 1.2-1.6-1.2-1.6 1.2-1.6-1.2-1.4 1.2V3.2z" /><path d="M5.6 6.4h4.8M5.6 8.8h3.4" /></svg>
   if (name === 'data') return <svg {...common}><path d="M3.2 12.4V8.2M6.8 12.4V4.4M10.4 12.4V7M13.2 12.4V5.4" /></svg>
   if (name === 'content') return <svg {...common}><path d="M3.2 3.2h9.6v10.2H3.2V3.2z" /><path d="M5.4 6.2h5.2M5.4 8.6h5.2M5.4 11h3.2" /></svg>
-  if (name === 'user') return <svg {...common}><circle cx="8" cy="5.4" r="2.2" /><path d="M3.6 13.2c.4-2.6 2-4 4.4-4s4 1.4 4.4 4" /></svg>
   if (name === 'upload') return <svg {...common}><path d="M3.2 10.6v2.4h9.6v-2.4" /><path d="M8 3.4v7.2M5.4 6 8 3.4 10.6 6" /></svg>
+  if (name === 'invoice') return <svg {...common}><path d="M4 2.6h8v10.8H4V2.6z" /><path d="M6.2 6h3.6M6.2 8.4h3.6M6.2 10.6h2.2" /></svg>
   return <svg {...common}><circle cx="8" cy="8" r="5.2" /><path d="M8 7.4v3.4M8 5.2h.01" /></svg>
 }
 
@@ -242,7 +237,74 @@ function PriceNotice({ onClose }: { onClose: () => void }) {
   )
 }
 
-function Shell({ place }: { place: 'merchant' | 'mid' }) {
+function AccountChip() {
+  return (
+    <span className="hive-account-btn">
+      <span className="hive-avatar" aria-hidden>
+        <AccountIcon />
+      </span>
+      <b>常念云</b>
+    </span>
+  )
+}
+
+function MerchantAccount({ onLogout }: { onLogout: () => void }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const close = (event: MouseEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [open])
+
+  return (
+    <div className={open ? 'hive-account is-open' : 'hive-account'} ref={box}>
+      <button className="hive-account-btn" type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        <span className="hive-avatar" aria-hidden>
+          <AccountIcon />
+        </span>
+        <b>常念云</b>
+        <i className="hive-account-caret" />
+      </button>
+      {open ? (
+        <div className="hive-account-menu" role="menu">
+          <button type="button" role="menuitem" onClick={() => setOpen(false)}>
+            <AccountIcon />
+            个人中心
+          </button>
+          <button className="is-exit" type="button" role="menuitem" onClick={onLogout}>
+            <LogoutIcon />
+            退出登录
+          </button>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function AccountIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <circle cx="12" cy="8.2" r="3.1" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M6.2 18.4c1.3-2.6 3.3-3.7 5.8-3.7s4.5 1.1 5.8 3.7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function LogoutIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M10 7.2V6.2A1.2 1.2 0 0 1 11.2 5h6.6A1.2 1.2 0 0 1 19 6.2v11.6a1.2 1.2 0 0 1-1.2 1.2h-6.6A1.2 1.2 0 0 1 10 17.8v-1" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+      <path d="M4.5 12h8.2M10.2 9.2 13 12l-2.8 2.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function Shell({ place, onLogout }: { place: 'merchant' | 'mid'; onLogout?: () => void }) {
   const { screen, go } = useAdmin()
   const [priceNotice, setPriceNotice] = useState(place === 'merchant')
   const active = currentNavId(screen)
@@ -273,8 +335,7 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
             <i />
           </span>
           <em>产研中心线上验证专用</em>
-          <span className="hive-avatar">常</span>
-          <b>常念云</b>
+          {onLogout ? <MerchantAccount onLogout={onLogout} /> : <AccountChip />}
         </div>
       </header>
       <div className="hive-body is-prd">
@@ -317,7 +378,7 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
             )
           })}
         </aside>
-        <main className={place === 'mid' || screen === 'datacenter' || screen === 'purchase-orders' || screen === 'workbench' || screen === 'recharge' ? `admin-main is-canvas${place === 'mid' ? ' is-mid' : ''}` : 'admin-main'}>
+        <main className={place === 'mid' || screen === 'datacenter' || screen === 'purchase-orders' || screen === 'workbench' || screen === 'recharge' || screen === 'invoices' ? `admin-main is-canvas${place === 'mid' ? ' is-mid' : ''}` : 'admin-main'}>
           {screen === 'mall-home' ? <MallHomePage /> : null}
           {screen === 'mall-banner' ? <MallBannerPage /> : null}
           {screen === 'mall-goods' ? <MallGoodsPage /> : null}
@@ -329,6 +390,7 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
           {screen === 'messages' ? <MessagesPage /> : null}
           {screen === 'workbench' ? <WorkbenchPage /> : null}
           {screen === 'recharge' ? <RechargePage /> : null}
+          {screen === 'invoices' ? <InvoicePage /> : null}
           {screen === 'purchase-orders' ? <PurchaseOrdersPage /> : null}
           {screen === 'datacenter' ? <DatacenterPage /> : null}
           {screen === 'approval-buy' ? <ApprovalBuyPage /> : null}
@@ -347,7 +409,8 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
             screen !== 'purchase-orders' &&
             screen !== 'messages' &&
             screen !== 'workbench' &&
-            screen !== 'recharge') ? (
+            screen !== 'recharge' &&
+            screen !== 'invoices') ? (
             <ApprovalListPage />
           ) : null}
         </main>
@@ -358,10 +421,106 @@ function Shell({ place }: { place: 'merchant' | 'mid' }) {
   )
 }
 
-export default function AdminApp({ place = 'merchant' }: { place?: 'merchant' | 'mid' }) {
+function InvoicePage() {
+  const [kind, setKind] = useState<'special' | 'plain' | ''>('')
+  const [content, setContent] = useState('')
+  const [email, setEmail] = useState('')
+
   return (
-    <AdminProvider initialScreen={place === 'mid' ? 'mall-home' : 'workbench'}>
-      <Shell place={place} />
+    <div className="inv-page">
+      <div className="inv-crumb">
+        <span>发票管理</span>
+        <i>/</i>
+        <b>开票申请</b>
+      </div>
+      <section className="inv-note is-warn">
+        <span aria-hidden="true">!</span>
+        <div>
+          <p>每月25日（含）前提交的开票申请，我们将依序及时处理完成。</p>
+          <p>每月26日起，系统将进入额度管控阶段，进行封账处理。</p>
+          <p>为便于贵司统筹安排当月税务事宜，避免因开票时间延迟影响财务进度，建议贵司结合上述时间节点，提前安排申请费用和开票事宜，请尽早提交开票申请。</p>
+        </div>
+      </section>
+      <section className="inv-note is-info">
+        <span aria-hidden="true">i</span>
+        <ol>
+          <li>1、系统当前仅支持开具电子发票；</li>
+          <li>2、可在费用成功支付2小时后选择开票，开票申请成功提交后，T+1工作日内完成开票，可在开票记录中查看；</li>
+          <li>3、可开票金额仅支持充值账户支付的费用，奖励账户支付的费用不可开票。</li>
+        </ol>
+      </section>
+      <div className="inv-form">
+        <div>
+          <span>开票类型</span>
+          <span className="inv-radios">
+            <label>
+              <input type="radio" name="invoice-kind" checked={kind === 'special'} onChange={() => setKind('special')} />
+              专票
+            </label>
+            <label>
+              <input type="radio" name="invoice-kind" checked={kind === 'plain'} onChange={() => setKind('plain')} />
+              普票
+            </label>
+          </span>
+        </div>
+        <div>
+          <span>发票抬头</span>
+          <button type="button">选择</button>
+        </div>
+        <div>
+          <span>开票金额</span>
+          <em>¥ 0.00元</em>
+          <button type="button">选择</button>
+        </div>
+        <label>
+          <span>发票内容</span>
+          <select value={content} onChange={(event) => setContent(event.target.value)}>
+            <option value="">选择发票内容</option>
+          </select>
+        </label>
+        <label>
+          <span>发票接收邮箱</span>
+          <input value={email} placeholder="非必填，可用于接收电子发票" onChange={(event) => setEmail(event.target.value)} />
+        </label>
+      </div>
+    </div>
+  )
+}
+
+const MERCHANT_LOGIN_KEY = 'paper-shop-merchant-login'
+
+function MerchantEntry() {
+  const [passed, setPassed] = useState(() => sessionStorage.getItem(MERCHANT_LOGIN_KEY) === '1')
+  if (!passed) {
+    return (
+      <MerchantLogin
+        onEnter={() => {
+          sessionStorage.setItem(MERCHANT_LOGIN_KEY, '1')
+          setPassed(true)
+        }}
+      />
+    )
+  }
+  return (
+    <AdminProvider initialScreen="workbench">
+      <Shell
+        place="merchant"
+        onLogout={() => {
+          sessionStorage.removeItem(MERCHANT_LOGIN_KEY)
+          setPassed(false)
+        }}
+      />
     </AdminProvider>
   )
+}
+
+export default function AdminApp({ place = 'merchant' }: { place?: 'merchant' | 'mid' }) {
+  if (place === 'mid') {
+    return (
+      <AdminProvider initialScreen="mall-home">
+        <Shell place="mid" />
+      </AdminProvider>
+    )
+  }
+  return <MerchantEntry />
 }

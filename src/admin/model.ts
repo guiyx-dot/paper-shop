@@ -116,6 +116,7 @@ export type AdminScreen =
   | 'messages'
   | 'workbench'
   | 'recharge'
+  | 'invoices'
 
 export function money(n: number) {
   return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })

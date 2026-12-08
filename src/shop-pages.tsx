@@ -204,6 +204,15 @@ type PointsRow = {
   status: string
 }
 
+function pointsTime(time: string) {
+  const matched = time.match(/^(\d{1,2})月(\d{1,2})日\s+(\d{2}):(\d{2})$/)
+  if (!matched) return time
+  const year = new Date().getFullYear()
+  const month = matched[1].padStart(2, '0')
+  const day = matched[2].padStart(2, '0')
+  return `${year}-${month}-${day} ${matched[3]}:${matched[4]}:00`
+}
+
 function shopStatus(status: string) {
   if (status === 'refunded') return '已退款'
   if (status === 'pending') return '待发货'
@@ -213,7 +222,7 @@ function shopStatus(status: string) {
 }
 
 const BENEFIT_SEED_ORDERS: Order[] = [
-  { id: 'BZ20261102001', productId: 'gold', productName: '通用金', cost: 500, time: '2026-11-02 14:20:18', expireDate: '2027年1月31日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 500, received: 500 },
+  { id: 'BZ20261102001', productId: 'gold', productName: '通用币', cost: 500, time: '2026-11-02 14:20:18', expireDate: '2027年1月31日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 500, received: 500 },
   { id: 'BZ20261028002', productId: 'alipay', productName: '支付宝通用券', cost: 500, time: '2026-10-28 10:06:33', expireDate: '2027年1月26日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 500, received: 500 },
   { id: 'BZ20261021003', productId: 'alipay-plus', productName: '支付宝通用券plus', cost: 500, time: '2026-10-21 16:42:09', expireDate: '2027年1月19日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 500, received: 500 },
   { id: 'BZ20261015004', productId: 'wechat', productName: '微信立减金', cost: 200, time: '2026-10-15 09:18:47', expireDate: '2027年1月13日', status: 'completed', payWith: 'points', payLabel: '积分', pointsPaid: 200, received: 200 },
@@ -317,7 +326,7 @@ export function ShopPointsPage() {
             <div>
               <h4>{item.productName}</h4>
               <p>
-                {item.time} · {item.status}
+                {pointsTime(item.time)} · {item.status}
               </p>
             </div>
             <span className="shop-cost">-{item.cost}</span>

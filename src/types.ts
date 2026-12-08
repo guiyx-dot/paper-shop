@@ -19,6 +19,7 @@ export type Screen =
   | { name: 'success'; orderId: string; from?: ZoneFrom; returnTo?: 'shop-points' }
   | { name: 'corp-pay'; fromOrderId?: string }
   | { name: 'gold-wallet'; fromOrderId?: string }
+  | { name: 'red-packets' }
   | { name: 'gold-withdraw'; fromOrderId?: string; from?: ZoneFrom }
   | { name: 'my-benefits'; fromOrderId?: string; tab?: RightsTab }
   | { name: 'gift-pack'; packId?: string; fromOrderId?: string }

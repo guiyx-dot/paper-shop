@@ -21,7 +21,7 @@ export const FOLLOW_UP_GRANT: Grant = {
 export const PRODUCTS: Product[] = [
   {
     id: 'gold',
-    name: '通用金',
+    name: '通用币',
     subtitle: '虚拟类目商品',
     zone: 'benefit',
     cost: 1,
@@ -216,8 +216,8 @@ export const PRODUCTS: Product[] = [
 ]
 
 export const BENEFIT_CHANNELS: { id: BenefitChannel; name: string; sub: string }[] = [
-  { id: 'alipay', name: '支付宝', sub: '通用金、通用券、通用券plus、因公付' },
-  { id: 'wechat', name: '微信', sub: '通用金、微信立减金' },
+  { id: 'alipay', name: '支付宝', sub: '通用币、通用券、通用券plus、因公付' },
+  { id: 'wechat', name: '微信', sub: '通用币、微信立减金' },
 ]
 
 export function benefitsInChannel(channel: BenefitChannel) {

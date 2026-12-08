@@ -26,12 +26,8 @@ function useDesk() {
   const unpaidRows = rows.filter((item) => item.status === '待支付')
   const granting = rows.filter((item) => item.status === '充值中')
   const failed = rows.filter((item) => item.status === '发放失败')
-  const expired = issued.filter((item) => item.expireLabel === '【已过期】')
-  const expiring = issued.filter((item) => item.expireLabel?.includes('30天'))
   const issuedAmount = issued.reduce((sum, item) => sum + item.goodsAmount, 0)
-  const claimed = issued.reduce((sum, item) => sum + item.claimed, 0)
-  const claimTotal = issued.reduce((sum, item) => sum + item.claimTotal, 0)
-  const claimRate = claimTotal > 0 ? Math.round((claimed / claimTotal) * 100) : 0
+  const expiring = issued.filter((item) => item.expireLabel?.includes('30天'))
   const tasks: Task[] = [
     ...unpaidRows.map((item) => ({
       id: item.id,
@@ -47,14 +43,6 @@ function useDesk() {
       meta: '可在发放订单下载报错信息',
       action: '去查看',
       screen: 'purchase-orders' as const,
-      warn: true,
-    })),
-    ...expired.map((item) => ({
-      id: item.id,
-      title: `${item.productName} 已过期`,
-      meta: `领取 ${Math.round((item.claimed / item.claimTotal) * 100)}% · 撤回和补发进明细`,
-      action: '看明细',
-      screen: 'datacenter' as const,
       warn: true,
     })),
     {
@@ -80,10 +68,8 @@ function useDesk() {
     unpaidRows,
     granting,
     failed,
-    expired,
-    expiring,
     issuedAmount,
-    claimRate,
+    expiring,
     tasks,
   }
 }
@@ -120,7 +106,7 @@ export function WorkbenchPage() {
 }
 
 function Kpis({ desk }: { desk: Desk }) {
-  const attention = desk.unpaidRows.length + desk.failed.length + desk.expired.length
+  const attention = desk.unpaidRows.length + desk.failed.length
   return (
     <section className="wb-kpis">
       <article>
@@ -131,19 +117,17 @@ function Kpis({ desk }: { desk: Desk }) {
       <article>
         <span>待处理</span>
         <strong className={attention > 0 ? 'is-warn' : ''}>{attention}</strong>
-        <em>待支付、发放失败、已过期</em>
+        <em>待支付、发放失败</em>
       </article>
       <article>
-        <span>已发放商品费用</span>
+        <span>今日发放批次</span>
+        <strong>{desk.issued.length}</strong>
+        <em>3条发放成功，1条发放失败</em>
+      </article>
+      <article>
+        <span>今日发放费用</span>
         <strong>¥{money(desk.issuedAmount)}</strong>
-        <em>{desk.issued.length} 笔发放成功</em>
-      </article>
-      <article>
-        <span>领取率</span>
-        <strong>{desk.claimRate}%</strong>
-        <em>
-          临近过期 {desk.expiring.length} 笔 · 已过期 {desk.expired.length} 笔
-        </em>
+        <em>商品费用</em>
       </article>
     </section>
   )
@@ -155,7 +139,7 @@ function Pipeline({ desk }: { desk: Desk }) {
     { title: '审批', value: String(desk.voucherPending), hint: '待处理凭证', screen: 'approval' },
     { title: '下单', value: String(desk.readyRows.length), hint: '可下单', screen: 'approval' },
     { title: '发放', value: String(desk.unpaidRows.length + desk.granting.length), hint: '待支付 / 发放中', screen: 'purchase-orders' },
-    { title: '监控', value: `${desk.claimRate}%`, hint: '领取率', screen: 'datacenter' },
+    { title: '监控', value: String(desk.expiring.length), hint: '临近过期', screen: 'datacenter' },
   ]
   return (
     <section className="wb-pipe">

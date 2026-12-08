@@ -205,7 +205,7 @@ function Home({
           <button type="button" className="zcb-gold" onClick={() => onOpen('gold')}>
             <div className="zcb-gold-label">
               <Mark />
-              通用金
+              通用币
             </div>
             <Coin />
             <p>您的专属积分</p>
@@ -254,10 +254,10 @@ function Gold({ onBack }: { onBack: () => void }) {
   return (
     <div className="page zcb-page zcb-gold-page">
       <StatusBar />
-      <ZcbNav title="通用金" onBack={onBack} />
+      <ZcbNav title="通用币" onBack={onBack} />
       <div className="zcb-kicker">
         <Mark />
-        <b>通用金</b>
+        <b>通用币</b>
         <span>| 您的专属积分</span>
       </div>
       <div className="zcb-balance">

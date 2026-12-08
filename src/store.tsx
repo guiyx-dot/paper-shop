@@ -141,7 +141,7 @@ export function isGiftPackBenefit(id: string) {
 
 function benefitRedeemScreen(productId: string): Screen {
   if (productId === 'corp-pay') return { name: 'corp-pay' }
-  if (productId === GOLD_PRODUCT_ID) return { name: 'gold-wallet' }
+  if (productId === GOLD_PRODUCT_ID) return { name: 'gold-withdraw' }
   if (isGiftPackBenefit(productId)) return { name: 'my-benefits', tab: 'packs' }
   return { name: 'my-benefits', tab: 'cards' }
 }
@@ -197,7 +197,7 @@ export function makePayQuote(
       couponPaid: 0,
       pointsPaid: 0,
       ok: goldBalance >= cost,
-      label: '通用金',
+      label: '通用币',
     }
   }
   const coupon = pickCoupon(coupons, couponProductId, cost)
@@ -466,7 +466,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
     const ledgerTitle =
       quote.method === 'gold'
-        ? `通用金兑换${product.name}`
+        ? `通用币兑换${product.name}`
         : quote.method === 'coupon'
           ? `${quote.label}兑换${product.name}`
           : `兑换${product.name}`
