@@ -6,9 +6,9 @@ import { ProductIcon } from './icons'
 import { appendShopOrder, listShopRedeems, orderTimeValue } from './admin/shop-orders'
 import { loadRedeems } from './admin/redemptions'
 import { pointCost, useMallConfig, type ShopGood } from './shop-catalog'
-import { peekConsumer, useStore } from './store'
+import { GOLD_PRODUCT_ID, isGiftPackBenefit, peekConsumer, useStore } from './store'
 import type { CSSProperties } from 'react'
-import type { Order, Product } from './types'
+import type { Order, Product, Screen } from './types'
 
 function coverText(name: string) {
   return name.replace(/【[^】]*】/g, '').trim().slice(0, 2)
@@ -283,28 +283,72 @@ function listMallRedeems(): PointsRow[] {
     .sort((a, b) => orderTimeValue(b.time) - orderTimeValue(a.time))
 }
 
-function BenefitPoster({ product }: { product: Product }) {
+const POSTER_LOOKS = [
+  { id: 'white', label: '通栏白' },
+  { id: 'orange', label: '通栏橙' },
+  { id: 'strip', label: '底栏' },
+  { id: 'outline', label: '描边' },
+] as const
+
+type PosterLook = (typeof POSTER_LOOKS)[number]['id']
+
+function openRedeemedBenefit(go: (screen: Screen) => void, productId: string) {
+  if (productId === GOLD_PRODUCT_ID) go({ name: 'gold-wallet', returnTo: 'shop-points' })
+  else if (isGiftPackBenefit(productId)) go({ name: 'my-benefits', tab: 'packs' })
+  else go({ name: 'my-benefits', tab: 'cards' })
+}
+
+function BenefitPoster({
+  product,
+  look,
+  onRedeem,
+  onUse,
+}: {
+  product: Product
+  look: PosterLook
+  onRedeem: (product: Product, cost: number) => void
+  onUse: (product: Product) => void
+}) {
   const { unavailable, remainingQuota } = useStore()
   const reason = unavailable(product)
   const tone = PRODUCT_TONES[product.id] ?? ['#FFB347', '#FF8A00']
   const left = remainingQuota(product.id)
+  const activityEnded = Boolean(product.ended || product.benefitStatus === 'ended' || product.benefitStatus === 'locked')
+  const redeemed = !activityEnded && left <= 0
+  const qty = left > 0 ? left : product.quota ?? 0
+  const cost = qty * product.cost
   return (
-    <div className={`card-inner card-poster${reason ? ' is-disabled' : ''}`} style={{ '--c1': tone[0], '--c2': tone[1] } as CSSProperties}>
+    <div
+      className={`card-inner card-poster points-poster is-${look}${reason ? ' is-disabled' : ''}`}
+      style={{ '--c1': tone[0], '--c2': tone[1] } as CSSProperties}
+    >
       <ProductIcon id={product.id} />
       <div className="card-meta">
         <div className="card-name">{product.name}</div>
         <div className="card-price">
-          <em>{left > 0 ? left * product.cost : product.cost}</em> 积分
-          {left > 0 && !reason ? <span className="card-quota">兑完 {left} 份</span> : null}
+          <em>{cost}</em> 积分
+          {qty > 0 && (!reason || redeemed) ? <span className="card-quota">兑完 {qty} 份</span> : null}
         </div>
-        {reason ? <span className="reason-text">{reason.label}</span> : <span className="link-redeem">立即兑换</span>}
+        {redeemed ? (
+          <button className="poster-cta" type="button" onClick={() => onUse(product)}>
+            去使用
+          </button>
+        ) : reason ? (
+          <span className="reason-text">{reason.label}</span>
+        ) : (
+          <button className="poster-cta" type="button" onClick={() => onRedeem(product, cost)}>
+            立即兑换
+          </button>
+        )}
       </div>
     </div>
   )
 }
 
 export function ShopPointsPage() {
-  const { go } = useStore()
+  const { go, redeem } = useStore()
+  const [look, setLook] = useState<PosterLook>('white')
+  const [pending, setPending] = useState<{ product: Product; cost: number } | null>(null)
 
   return (
     <div className="page shop-page">
@@ -320,13 +364,52 @@ export function ShopPointsPage() {
           兑换明细
         </button>
       </div>
-      <div className="product-grid">
-        {HOME_BENEFIT_PRODUCTS.map((item) => (
-          <button key={item.id} className="product-card" type="button" onClick={() => go({ name: 'detail', productId: item.id, from: 'benefit-zone' })}>
-            <BenefitPoster product={item} />
+      <div className="poster-looks" role="tablist" aria-label="立即兑换按钮样式">
+        {POSTER_LOOKS.map((item) => (
+          <button key={item.id} type="button" className={look === item.id ? 'is-on' : ''} onClick={() => setLook(item.id)}>
+            {item.label}
           </button>
         ))}
       </div>
+      <div className="product-grid">
+        {HOME_BENEFIT_PRODUCTS.map((item) => (
+          <div key={item.id} className="product-card">
+            <BenefitPoster
+              product={item}
+              look={look}
+              onRedeem={(product, cost) => setPending({ product, cost })}
+              onUse={(product) => openRedeemedBenefit(go, product.id)}
+            />
+          </div>
+        ))}
+      </div>
+      {pending ? (
+        <div className="modal-mask" onClick={() => setPending(null)}>
+          <div className="modal" onClick={(event) => event.stopPropagation()}>
+            <h3>确认兑换</h3>
+            <p className="modal-name">{pending.product.name}</p>
+            <div className="modal-amount">
+              <span className="modal-pay-label">需支付</span>
+              <em>{Number.isInteger(pending.cost) ? String(pending.cost) : pending.cost.toFixed(2)}</em> 积分
+            </div>
+            <button
+              className="btn-primary"
+              type="button"
+              onClick={() => {
+                const id = pending.product.id
+                setPending(null)
+                const order = redeem(id)
+                if (order && id === GOLD_PRODUCT_ID) go({ name: 'gold-withdraw', returnTo: 'shop-points' })
+              }}
+            >
+              确认兑换
+            </button>
+            <button className="btn-text" type="button" onClick={() => setPending(null)}>
+              取消
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

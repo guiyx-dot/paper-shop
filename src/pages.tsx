@@ -865,7 +865,7 @@ function WechatMark() {
   )
 }
 
-export function GoldWithdrawPage({ fromOrderId, from, returnTo }: { fromOrderId?: string; from?: ZoneFrom; returnTo?: 'mall' }) {
+export function GoldWithdrawPage({ fromOrderId, from, returnTo }: { fromOrderId?: string; from?: ZoneFrom; returnTo?: 'mall' | 'shop-points' }) {
   const { go } = useStore()
   const [step, setStep] = useState<'list' | 'done'>('list')
   const backToDetail = () =>
@@ -873,7 +873,9 @@ export function GoldWithdrawPage({ fromOrderId, from, returnTo }: { fromOrderId?
       ? go({ name: 'success', orderId: fromOrderId })
       : returnTo === 'mall'
         ? go({ name: 'mall' })
-        : go({ name: 'detail', productId: GOLD_PRODUCT_ID, from })
+        : returnTo === 'shop-points'
+          ? go({ name: 'shop-points' })
+          : go({ name: 'detail', productId: GOLD_PRODUCT_ID, from })
 
   if (step === 'done') {
     return (
@@ -976,7 +978,7 @@ function ledgerMoney(n: number) {
   return n > 0 ? `+${text}` : `-${text}`
 }
 
-export function GoldWalletPage({ fromOrderId }: { fromOrderId?: string }) {
+export function GoldWalletPage({ fromOrderId, returnTo }: { fromOrderId?: string; returnTo?: 'shop-points' }) {
   const { go } = useStore()
 
   return (
@@ -985,7 +987,13 @@ export function GoldWalletPage({ fromOrderId }: { fromOrderId?: string }) {
         <StatusBar />
         <NavBar
           title="通用币"
-          onBack={() => (fromOrderId ? go({ name: 'success', orderId: fromOrderId }) : go({ name: 'mall' }))}
+          onBack={() =>
+            fromOrderId
+              ? go({ name: 'success', orderId: fromOrderId })
+              : returnTo === 'shop-points'
+                ? go({ name: 'shop-points' })
+                : go({ name: 'mall' })
+          }
           right={
             <div className="wx-capsule" aria-hidden="true">
               <span>☆</span>

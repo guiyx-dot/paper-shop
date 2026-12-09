@@ -18,9 +18,9 @@ export type Screen =
   | { name: 'detail'; productId: string; channel?: BenefitChannel; from?: ZoneFrom }
   | { name: 'success'; orderId: string; from?: ZoneFrom; returnTo?: 'shop-points' | 'points-records' }
   | { name: 'corp-pay'; fromOrderId?: string }
-  | { name: 'gold-wallet'; fromOrderId?: string }
+  | { name: 'gold-wallet'; fromOrderId?: string; returnTo?: 'shop-points' }
   | { name: 'red-packets' }
-  | { name: 'gold-withdraw'; fromOrderId?: string; from?: ZoneFrom; returnTo?: 'mall' }
+  | { name: 'gold-withdraw'; fromOrderId?: string; from?: ZoneFrom; returnTo?: 'mall' | 'shop-points' }
   | { name: 'my-benefits'; fromOrderId?: string; tab?: RightsTab }
   | { name: 'gift-pack'; packId?: string; fromOrderId?: string }
   | { name: 'mine' }
