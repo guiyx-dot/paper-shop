@@ -4485,75 +4485,21 @@ button {
   color: #ff6a1a;
 }
 
-.poster-looks {
-  display: flex;
-  gap: 6px;
-  padding: 0 16px 10px;
-}
-
-.poster-looks button {
-  height: 26px;
-  padding: 0 10px;
-  border: 1px solid #e6e1da;
-  border-radius: 13px;
-  background: #fff;
-  color: #8a8178;
-  font-size: 12px;
-}
-
-.poster-looks button.is-on {
-  border-color: #1c1c1e;
-  background: #1c1c1e;
-  color: #fff;
-}
-
 .points-poster {
   min-height: 148px;
-}
-
-.points-poster .poster-cta {
-  border: 0;
-  font-weight: 700;
-  font-size: 13px;
-}
-
-.points-poster.is-white .poster-cta,
-.points-poster.is-orange .poster-cta,
-.points-poster.is-outline .poster-cta {
-  width: 100%;
-  height: 32px;
-  margin-top: 8px;
-  border-radius: 16px;
-}
-
-.points-poster.is-white .poster-cta {
-  background: #fff;
-  color: var(--c2);
-}
-
-.points-poster.is-orange .poster-cta {
-  background: #ff6a1a;
-  color: #fff;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
-}
-
-.points-poster.is-outline .poster-cta {
-  background: transparent;
-  color: #fff;
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
-}
-
-.points-poster.is-strip {
   padding-bottom: 0;
 }
 
-.points-poster.is-strip .poster-cta {
+.points-poster .poster-cta {
   width: calc(100% + 24px);
   height: 36px;
   margin: 10px -12px 0;
+  border: 0;
   border-radius: 0 0 14px 14px;
   background: #fff;
   color: #ff6a1a;
+  font-weight: 700;
+  font-size: 13px;
 }
 
 .shop-block {

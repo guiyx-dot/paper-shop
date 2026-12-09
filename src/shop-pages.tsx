@@ -283,15 +283,6 @@ function listMallRedeems(): PointsRow[] {
     .sort((a, b) => orderTimeValue(b.time) - orderTimeValue(a.time))
 }
 
-const POSTER_LOOKS = [
-  { id: 'white', label: '通栏白' },
-  { id: 'orange', label: '通栏橙' },
-  { id: 'strip', label: '底栏' },
-  { id: 'outline', label: '描边' },
-] as const
-
-type PosterLook = (typeof POSTER_LOOKS)[number]['id']
-
 function openRedeemedBenefit(go: (screen: Screen) => void, productId: string) {
   if (productId === GOLD_PRODUCT_ID) go({ name: 'gold-wallet', returnTo: 'shop-points' })
   else if (isGiftPackBenefit(productId)) go({ name: 'my-benefits', tab: 'packs' })
@@ -300,12 +291,10 @@ function openRedeemedBenefit(go: (screen: Screen) => void, productId: string) {
 
 function BenefitPoster({
   product,
-  look,
   onRedeem,
   onUse,
 }: {
   product: Product
-  look: PosterLook
   onRedeem: (product: Product, cost: number) => void
   onUse: (product: Product) => void
 }) {
@@ -319,7 +308,7 @@ function BenefitPoster({
   const cost = qty * product.cost
   return (
     <div
-      className={`card-inner card-poster points-poster is-${look}${reason ? ' is-disabled' : ''}`}
+      className={`card-inner card-poster points-poster${reason ? ' is-disabled' : ''}`}
       style={{ '--c1': tone[0], '--c2': tone[1] } as CSSProperties}
     >
       <ProductIcon id={product.id} />
@@ -347,7 +336,6 @@ function BenefitPoster({
 
 export function ShopPointsPage() {
   const { go, redeem } = useStore()
-  const [look, setLook] = useState<PosterLook>('white')
   const [pending, setPending] = useState<{ product: Product; cost: number } | null>(null)
 
   return (
@@ -364,19 +352,11 @@ export function ShopPointsPage() {
           兑换明细
         </button>
       </div>
-      <div className="poster-looks" role="tablist" aria-label="立即兑换按钮样式">
-        {POSTER_LOOKS.map((item) => (
-          <button key={item.id} type="button" className={look === item.id ? 'is-on' : ''} onClick={() => setLook(item.id)}>
-            {item.label}
-          </button>
-        ))}
-      </div>
       <div className="product-grid">
         {HOME_BENEFIT_PRODUCTS.map((item) => (
           <div key={item.id} className="product-card">
             <BenefitPoster
               product={item}
-              look={look}
               onRedeem={(product, cost) => setPending({ product, cost })}
               onUse={(product) => openRedeemedBenefit(go, product.id)}
             />
