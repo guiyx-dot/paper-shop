@@ -16,11 +16,11 @@ export type Screen =
   | { name: 'benefit-zone' }
   | { name: 'benefit-channel'; channel: BenefitChannel }
   | { name: 'detail'; productId: string; channel?: BenefitChannel; from?: ZoneFrom }
-  | { name: 'success'; orderId: string; from?: ZoneFrom; returnTo?: 'shop-points' }
+  | { name: 'success'; orderId: string; from?: ZoneFrom; returnTo?: 'shop-points' | 'points-records' }
   | { name: 'corp-pay'; fromOrderId?: string }
   | { name: 'gold-wallet'; fromOrderId?: string }
   | { name: 'red-packets' }
-  | { name: 'gold-withdraw'; fromOrderId?: string; from?: ZoneFrom }
+  | { name: 'gold-withdraw'; fromOrderId?: string; from?: ZoneFrom; returnTo?: 'mall' }
   | { name: 'my-benefits'; fromOrderId?: string; tab?: RightsTab }
   | { name: 'gift-pack'; packId?: string; fromOrderId?: string }
   | { name: 'mine' }
@@ -28,6 +28,7 @@ export type Screen =
   | { name: 'shop-shelf'; shelf: string }
   | { name: 'shop-detail'; productId: string; from?: string }
   | { name: 'shop-points' }
+  | { name: 'points-records' }
 
 export type Product = {
   id: string

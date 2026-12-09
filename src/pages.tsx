@@ -747,7 +747,7 @@ export function SuccessPage({
 }: {
   orderId: string
   from?: ZoneFrom
-  returnTo?: 'shop-points'
+  returnTo?: 'shop-points' | 'points-records'
 }) {
   const { go, orders, productById, homeLayout } = useStore()
   const order = orders.find((item) => item.id === orderId) ?? benefitSeedOrder(orderId)
@@ -756,7 +756,9 @@ export function SuccessPage({
   const listScreen =
     returnTo === 'shop-points'
       ? { name: 'shop-points' as const }
-      : homeLayout === 'zones' && (from === 'points-zone' || product?.zone === 'points')
+      : returnTo === 'points-records'
+        ? { name: 'points-records' as const }
+        : homeLayout === 'zones' && (from === 'points-zone' || product?.zone === 'points')
         ? { name: 'points-zone' as const }
         : homeLayout === 'zones' && (from === 'benefit-zone' || product?.zone === 'benefit')
           ? { name: 'benefit-zone' as const }
@@ -834,7 +836,7 @@ export function SuccessPage({
               {benefitCtaLabel(order.productId)}
             </button>
             <button className="btn-text" onClick={() => go(listScreen)}>
-              {returnTo === 'shop-points' ? '返回会员积分' : zoneReturnLabel(from, listScreen.name)}
+              {returnTo === 'shop-points' ? '返回会员积分' : returnTo === 'points-records' ? '返回兑换明细' : zoneReturnLabel(from, listScreen.name)}
             </button>
           </>
         ) : (
@@ -863,11 +865,15 @@ function WechatMark() {
   )
 }
 
-export function GoldWithdrawPage({ fromOrderId, from }: { fromOrderId?: string; from?: ZoneFrom }) {
+export function GoldWithdrawPage({ fromOrderId, from, returnTo }: { fromOrderId?: string; from?: ZoneFrom; returnTo?: 'mall' }) {
   const { go } = useStore()
   const [step, setStep] = useState<'list' | 'done'>('list')
   const backToDetail = () =>
-    fromOrderId ? go({ name: 'success', orderId: fromOrderId }) : go({ name: 'detail', productId: GOLD_PRODUCT_ID, from })
+    fromOrderId
+      ? go({ name: 'success', orderId: fromOrderId })
+      : returnTo === 'mall'
+        ? go({ name: 'mall' })
+        : go({ name: 'detail', productId: GOLD_PRODUCT_ID, from })
 
   if (step === 'done') {
     return (
@@ -1020,16 +1026,11 @@ export function GoldWalletPage({ fromOrderId }: { fromOrderId?: string }) {
         {GOLD_LEDGER.map((item) => {
           const claim = item.title === '转出至微信'
           return (
-            <div key={`${item.title}-${item.time}`} className="gold-ledger-row">
+            <div key={`${item.title}-${item.time}`} className={`gold-ledger-row${claim ? ' is-bar' : ''}`}>
               <div className="gold-ledger-main">
                 <div>
                   <div className="ledger-title">{item.title}</div>
                   {item.note ? <div className="ledger-note">{item.note}</div> : null}
-                  {claim ? (
-                    <button className="gold-claim-btn" type="button" onClick={() => go({ name: 'red-packets' })}>
-                      领取到微信零钱
-                    </button>
-                  ) : null}
                   <div className="ledger-time">{item.time}</div>
                 </div>
                 <div className="ledger-side">
@@ -1037,6 +1038,11 @@ export function GoldWalletPage({ fromOrderId }: { fromOrderId?: string }) {
                   <span>剩余 {item.remain.toFixed(2)}</span>
                 </div>
               </div>
+              {claim ? (
+                <button className="gold-claim-btn" type="button" onClick={() => go({ name: 'red-packets' })}>
+                  领取到微信零钱
+                </button>
+              ) : null}
             </div>
           )
         })}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { StoreProvider, useStore } from './store'
 import { BenefitChannelPage, BenefitZonePage, CorpPayPage, DetailPage, GiftPackPage, GoldWalletPage, GoldWithdrawPage, LaborExtractPage, MallPage, MinePage, PointsZonePage, RecordsPage, RedPacketPage, RightsPage, SuccessPage, TabBar } from './pages'
 import { ZcbMemberPage } from './zcb-pages'
-import { ShopDetailPage, ShopPointsPage, ShopShelfPage } from './shop-pages'
+import { ShopDetailPage, ShopPointsPage, ShopShelfPage, PointsRecordsPage } from './shop-pages'
 import AdminApp from './admin/AdminApp'
 import { Phase2Brief } from './phase2-brief'
 import type { HomeLayout } from './types'
@@ -29,7 +29,7 @@ function Screen() {
   if (screen.name === 'corp-pay') return <CorpPayPage fromOrderId={screen.fromOrderId} />
   if (screen.name === 'gold-wallet') return <GoldWalletPage fromOrderId={screen.fromOrderId} />
   if (screen.name === 'red-packets') return <RedPacketPage />
-  if (screen.name === 'gold-withdraw') return <GoldWithdrawPage fromOrderId={screen.fromOrderId} from={screen.from} />
+  if (screen.name === 'gold-withdraw') return <GoldWithdrawPage fromOrderId={screen.fromOrderId} from={screen.from} returnTo={screen.returnTo} />
   if (screen.name === 'my-benefits') return <RightsPage fromOrderId={screen.fromOrderId} tab={screen.tab} />
   if (screen.name === 'gift-pack') return <GiftPackPage packId={screen.packId} fromOrderId={screen.fromOrderId} />
   if (screen.name === 'benefit-channel') return <BenefitChannelPage channel={screen.channel} />
@@ -40,6 +40,7 @@ function Screen() {
   if (screen.name === 'shop-shelf') return <ShopShelfPage shelfId={screen.shelf} />
   if (screen.name === 'shop-detail') return <ShopDetailPage productId={screen.productId} from={screen.from} />
   if (screen.name === 'shop-points') return <ShopPointsPage />
+  if (screen.name === 'points-records') return <PointsRecordsPage />
   return <MallPage />
 }
 

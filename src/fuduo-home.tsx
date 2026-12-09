@@ -102,7 +102,7 @@ const REDEEM_PICKS = [
 ]
 
 export function FuduoHome({ allowH5 }: { allowH5: boolean }) {
-  const { go } = useStore()
+  const { go, redeem } = useStore()
   const config = useMallConfig()
   const categories = useMemo(
     () => [...config.categories].sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name, 'zh')),
@@ -199,9 +199,10 @@ export function FuduoHome({ allowH5 }: { allowH5: boolean }) {
           </div>
         </section>
 
-        <button className="fd-rights is-art" type="button" onClick={() => go({ name: 'benefit-zone' })}>
-          <img src={`${import.meta.env.BASE_URL}banners/rights-coupon.png`} alt="积分权益专区" />
-        </button>
+        <div className="fd-rights is-art">
+          <img src={`${import.meta.env.BASE_URL}banners/rights-coupon.png`} alt="" />
+          <p className="fd-rights-slogan">精选好物，积分随心兑</p>
+        </div>
 
         <div className="fd-duo">
           <button className="fd-sub" type="button" onClick={(event) => enter(event, { name: 'shop-shelf', shelf: 'video-sub' })}>
@@ -349,7 +350,13 @@ export function FuduoHome({ allowH5 }: { allowH5: boolean }) {
                 <span>{item.name}</span>
                 <button
                   type="button"
-                  onClick={() => go({ name: 'detail', productId: item.id, from: 'benefit-zone' })}
+                  onClick={() => {
+                    if (item.id === 'gold') {
+                      go({ name: 'gold-withdraw', returnTo: 'mall' })
+                      return
+                    }
+                    if (!redeem(item.id)) go({ name: 'my-benefits', tab: 'cards' })
+                  }}
                 >
                   去兑换
                 </button>

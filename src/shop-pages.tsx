@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { NavBar, StatusBar } from './components'
 import { catalogProduct } from './catalog'
+import { HOME_BENEFIT_PRODUCTS, PRODUCT_TONES } from './data'
+import { ProductIcon } from './icons'
 import { appendShopOrder, listShopRedeems, orderTimeValue } from './admin/shop-orders'
 import { loadRedeems } from './admin/redemptions'
 import { pointCost, useMallConfig, type ShopGood } from './shop-catalog'
 import { peekConsumer, useStore } from './store'
-import type { Order } from './types'
+import type { CSSProperties } from 'react'
+import type { Order, Product } from './types'
 
 function coverText(name: string) {
   return name.replace(/【[^】]*】/g, '').trim().slice(0, 2)
@@ -280,7 +283,55 @@ function listMallRedeems(): PointsRow[] {
     .sort((a, b) => orderTimeValue(b.time) - orderTimeValue(a.time))
 }
 
+function BenefitPoster({ product }: { product: Product }) {
+  const { unavailable, remainingQuota } = useStore()
+  const reason = unavailable(product)
+  const tone = PRODUCT_TONES[product.id] ?? ['#FFB347', '#FF8A00']
+  const left = remainingQuota(product.id)
+  return (
+    <div className={`card-inner card-poster${reason ? ' is-disabled' : ''}`} style={{ '--c1': tone[0], '--c2': tone[1] } as CSSProperties}>
+      <ProductIcon id={product.id} />
+      <div className="card-meta">
+        <div className="card-name">{product.name}</div>
+        <div className="card-price">
+          <em>{left > 0 ? left * product.cost : product.cost}</em> 积分
+          {left > 0 && !reason ? <span className="card-quota">兑完 {left} 份</span> : null}
+        </div>
+        {reason ? <span className="reason-text">{reason.label}</span> : <span className="link-redeem">立即兑换</span>}
+      </div>
+    </div>
+  )
+}
+
 export function ShopPointsPage() {
+  const { go } = useStore()
+
+  return (
+    <div className="page shop-page">
+      <StatusBar />
+      <NavBar title="会员积分" onBack={() => go({ name: 'mall' })} />
+      <div className="shop-points">
+        <div>
+          <span>当前会员积分</span>
+          <b>7500</b>
+          <p>积分自发放起 90 天有效。</p>
+        </div>
+        <button type="button" className="shop-points-records" onClick={() => go({ name: 'points-records' })}>
+          兑换明细
+        </button>
+      </div>
+      <div className="product-grid">
+        {HOME_BENEFIT_PRODUCTS.map((item) => (
+          <button key={item.id} className="product-card" type="button" onClick={() => go({ name: 'detail', productId: item.id, from: 'benefit-zone' })}>
+            <BenefitPoster product={item} />
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function PointsRecordsPage() {
   const { go } = useStore()
   const [tab, setTab] = useState<PointsTab>('zone')
   const [zoneOrders, setZoneOrders] = useState(listZoneRedeems)
@@ -300,12 +351,7 @@ export function ShopPointsPage() {
   return (
     <div className="page shop-page">
       <StatusBar />
-      <NavBar title="会员积分" onBack={() => go({ name: 'mall' })} />
-      <div className="shop-points">
-        <span>当前会员积分</span>
-        <b>7500</b>
-        <p>积分自发放起 90 天有效。</p>
-      </div>
+      <NavBar title="兑换明细" onBack={() => go({ name: 'shop-points' })} />
       <div className="shop-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === 'zone'} className={tab === 'zone' ? 'is-on' : ''} onClick={() => setTab('zone')}>
           专区权益
@@ -321,7 +367,7 @@ export function ShopPointsPage() {
             key={item.id}
             type="button"
             className="shop-row"
-            onClick={tab === 'zone' ? () => go({ name: 'success', orderId: item.id, returnTo: 'shop-points' }) : undefined}
+            onClick={tab === 'zone' ? () => go({ name: 'success', orderId: item.id, returnTo: 'points-records' }) : undefined}
           >
             <div>
               <h4>{item.productName}</h4>
