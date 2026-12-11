@@ -23,9 +23,7 @@ export function MerchantLogin({ onEnter }: { onEnter: () => void }) {
   }
 
   return (
-    <div className="login-page">
-      <div className="login-scene" style={{ ['--login-scene' as string]: `url(${SCENE})` }} />
-      <div className="login-side">
+    <div className="login-page" style={{ ['--login-scene' as string]: `url(${SCENE})` }}>
       <form
         className="login-card"
         onSubmit={(event) => {
@@ -102,22 +100,10 @@ export function MerchantLogin({ onEnter }: { onEnter: () => void }) {
               <UserIcon />
               <input value={phone} inputMode="numeric" placeholder="请输入手机号" onChange={(event) => setPhone(event.target.value)} />
             </label>
-            <div className="login-captcha">
-              <label className="login-field">
-                <ShieldIcon />
-                <input value={sms} placeholder="请输入验证码" onChange={(event) => setSms(event.target.value)} />
-              </label>
-              <button
-                type="button"
-                className="login-sms"
-                onClick={() => {
-                  setSms('2580')
-                  setHint('')
-                }}
-              >
-                获取验证码
-              </button>
-            </div>
+            <label className="login-field">
+              <ShieldIcon />
+              <input value={sms} placeholder="请输入验证码" onChange={(event) => setSms(event.target.value)} />
+            </label>
           </>
         )}
         {hint ? <p className="login-hint">{hint}</p> : null}
@@ -132,7 +118,6 @@ export function MerchantLogin({ onEnter }: { onEnter: () => void }) {
           忘记密码
         </button>
       </form>
-      </div>
     </div>
   )
 }
@@ -158,8 +143,8 @@ function LockIcon() {
 function ShieldIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden>
-      <rect x="5.5" y="6" width="13" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M8.5 12h7M8.5 9.2h4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M12 3.6 18.2 6.2v5.2c0 3.6-2.4 6.2-6.2 7.6-3.8-1.4-6.2-4-6.2-7.6V6.2L12 3.6z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M9.2 11.6 11 13.4l3.6-3.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

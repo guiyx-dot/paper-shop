@@ -237,6 +237,21 @@ function PriceNotice({ onClose }: { onClose: () => void }) {
   )
 }
 
+function BrandMark() {
+  return (
+    <svg className="hive-mark" viewBox="0 0 32 32" aria-hidden>
+      <path
+        d="M16 3.2 26.2 9v10L16 24.8 5.8 19V9L16 3.2z"
+        fill="none"
+        stroke="#1aa7b0"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+      <path d="M16 8.2 21.2 11.1v5.8L16 19.8 10.8 16.9v-5.8L16 8.2z" fill="#7ad4dc" />
+    </svg>
+  )
+}
+
 function AccountChip() {
   return (
     <span className="hive-account-btn">
@@ -317,15 +332,16 @@ function Shell({ place, onLogout }: { place: 'merchant' | 'mid'; onLogout?: () =
   }
 
   return (
-    <div className="admin-root is-prd">
+    <div className={place === 'merchant' ? 'admin-root is-prd is-glass' : 'admin-root is-prd'}>
       <header className="hive-top">
         <div className="hive-brand">
+          {place === 'merchant' ? <BrandMark /> : null}
           <strong>{place === 'mid' ? '数字中台' : '蜂巢云平台'}</strong>
           <span>{place === 'mid' ? '积分商城' : '商户管理平台'}</span>
         </div>
         <div className="hive-user">
           <a className="hive-consumer" href="#/">
-            打开用户端
+            {place === 'merchant' ? '打开用户端 ↗' : '打开用户端'}
           </a>
           <span className="hive-bell" aria-hidden>
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4">

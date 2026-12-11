@@ -32,7 +32,7 @@ function useDesk() {
     ...unpaidRows.map((item) => ({
       id: item.id,
       title: `${item.productName} 待支付`,
-      meta: `¥${money(item.goodsAmount)} · 未付完的单优先处理`,
+      meta: `¥${money(item.goodsAmount)} · 未付款的单优先处理`,
       action: '去支付',
       screen: 'purchase-orders' as const,
       warn: true,
@@ -92,16 +92,34 @@ export function WorkbenchPage() {
   return (
     <div className="wb-page">
       <header className="wb-head">
-        <div className="admin-crumb">工作台</div>
         <h1>经营概览</h1>
         <p>{today} · 数字来自当前演示数据</p>
       </header>
-      <div className="wb-ink">
-        <Kpis desk={desk} />
-      </div>
+      <Kpis desk={desk} />
       <Pipeline desk={desk} />
       <Work desk={desk} />
     </div>
+  )
+}
+
+function KpiArt() {
+  return (
+    <svg className="wb-kpi-art" viewBox="0 0 220 170" aria-hidden>
+      <defs>
+        <linearGradient id="wb-kpi-glass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#c9f7fb" />
+          <stop offset="1" stopColor="#7ed8e6" />
+        </linearGradient>
+      </defs>
+      <g transform="translate(24 18) rotate(-8 86 72)">
+        <rect x="22" y="34" width="148" height="112" rx="24" fill="#e8f5fb" />
+        <rect x="10" y="18" width="148" height="112" rx="24" fill="#d5eef8" />
+        <rect width="148" height="112" rx="24" fill="url(#wb-kpi-glass)" />
+        <rect x="36" y="58" width="16" height="28" rx="7" fill="#fff" />
+        <rect x="62" y="42" width="16" height="44" rx="7" fill="#fff" />
+        <rect x="88" y="24" width="18" height="62" rx="7" fill="#fff" />
+      </g>
+    </svg>
   )
 }
 
@@ -109,6 +127,7 @@ function Kpis({ desk }: { desk: Desk }) {
   const attention = desk.unpaidRows.length + desk.failed.length
   return (
     <section className="wb-kpis">
+      <KpiArt />
       <article>
         <span>可用余额</span>
         <strong>¥{money(DEMO_BALANCE)}</strong>
@@ -133,19 +152,75 @@ function Kpis({ desk }: { desk: Desk }) {
   )
 }
 
+function StepIcon({ name }: { name: 'wallet' | 'doc' | 'cart' | 'send' | 'invoice' }) {
+  const common = {
+    width: 22,
+    height: 22,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.6,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  }
+  if (name === 'wallet') {
+    return (
+      <svg {...common}>
+        <rect x="3" y="6" width="18" height="13" rx="2.2" />
+        <path d="M3 10h18" />
+        <path d="M16.5 14.2h.1" />
+      </svg>
+    )
+  }
+  if (name === 'doc') {
+    return (
+      <svg {...common}>
+        <path d="M7 3.5h7.2L19 8.2V20.5H7V3.5z" />
+        <path d="M14 3.5V8.2h5" />
+        <path d="M10 12.2h6M10 15.6h4" />
+      </svg>
+    )
+  }
+  if (name === 'cart') {
+    return (
+      <svg {...common}>
+        <path d="M4 5.5h2.2l1.6 9.2h9.4l1.6-6.2H8" />
+        <circle cx="10" cy="18.4" r="1.2" />
+        <circle cx="16.4" cy="18.4" r="1.2" />
+      </svg>
+    )
+  }
+  if (name === 'send') {
+    return (
+      <svg {...common}>
+        <path d="M4 12.2 20 4.5 14.2 20l-2.4-6.2L4 12.2z" />
+      </svg>
+    )
+  }
+  return (
+    <svg {...common}>
+      <path d="M6 3.5h12v17H6V3.5z" />
+      <path d="M9 8h6M9 11.5h6M9 15h4" />
+    </svg>
+  )
+}
+
 function Pipeline({ desk }: { desk: Desk }) {
-  const steps: { title: string; value: string; hint: string; screen: AdminScreen }[] = [
-    { title: '充值', value: `¥${money(DEMO_BALANCE)}`, hint: '可用余额', screen: 'recharge' },
-    { title: '审批', value: String(desk.voucherPending), hint: '待处理凭证', screen: 'approval' },
-    { title: '下单', value: String(desk.readyRows.length), hint: '可下单', screen: 'approval' },
-    { title: '发放', value: String(desk.unpaidRows.length + desk.granting.length), hint: '待支付 / 发放中', screen: 'purchase-orders' },
-    { title: '监控', value: String(desk.expiring.length), hint: '临近过期', screen: 'datacenter' },
+  const steps: { title: string; value: string; hint: string; screen: AdminScreen; icon: 'wallet' | 'doc' | 'cart' | 'send' | 'invoice' }[] = [
+    { title: '充值', value: `¥${money(DEMO_BALANCE)}`, hint: '可用余额', screen: 'recharge', icon: 'wallet' },
+    { title: '审批', value: String(desk.voucherPending), hint: '待处理凭证', screen: 'approval', icon: 'doc' },
+    { title: '下单', value: String(desk.readyRows.length), hint: '可下单', screen: 'approval', icon: 'cart' },
+    { title: '发放', value: String(desk.unpaidRows.length + desk.granting.length), hint: '待支付 / 发放中', screen: 'purchase-orders', icon: 'send' },
+    { title: '开票', value: '1', hint: '1条待开票', screen: 'invoices', icon: 'invoice' },
   ]
   return (
     <section className="wb-pipe">
-      {steps.map((step, index) => (
+      {steps.map((step) => (
         <button key={step.title} type="button" onClick={() => desk.go(step.screen)}>
-          <i>{index + 1}</i>
+          <i>
+            <StepIcon name={step.icon} />
+          </i>
           <span>{step.title}</span>
           <strong>{step.value}</strong>
           <em>{step.hint}</em>
